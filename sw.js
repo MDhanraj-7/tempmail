@@ -1,4 +1,4 @@
-const CACHE_NAME = "tempmail-pwa-v4";
+const CACHE_NAME = "tempmail-pwa-v5";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -9,7 +9,13 @@ const SHELL_ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_ASSETS))
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(
+        SHELL_ASSETS.map((u) =>
+          fetch(u, { cache: "no-cache" }).then((r) => cache.put(u, r))
+        )
+      )
+    )
   );
   self.skipWaiting();
 });
@@ -30,7 +36,7 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    fetch(req)
+    fetch(req, { cache: "no-cache" })
       .then((res) => {
         if (res && res.status === 200) {
           const copy = res.clone();

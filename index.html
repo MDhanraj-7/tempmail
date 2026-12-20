@@ -336,7 +336,7 @@
   </section>
 
   <footer>
-    TempMail v4 &middot; Receive-only inbox via <a href="https://grabmail.io" target="_blank" rel="noopener noreferrer">GrabMail</a>
+    TempMail v5 &middot; Receive-only inbox via <a href="https://grabmail.io" target="_blank" rel="noopener noreferrer">GrabMail</a>
   </footer>
 </main>
 
@@ -705,7 +705,7 @@
   });
 
   populateDomains();
-  loadDomains();
+  // public domains preloaded
   let saved = "";
   try { saved = localStorage.getItem(STORE_KEY) || ""; } catch (_) {}
   if (saved && saved.includes("@")) {
