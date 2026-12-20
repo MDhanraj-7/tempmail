@@ -154,7 +154,7 @@
     min-width: 120px;
     user-select: text;
   }
-  .creds {
+  .alias-box {
     display: none;
     margin-top: 10px;
     padding: 10px;
@@ -168,7 +168,7 @@
     white-space: pre-line;
     user-select: text;
   }
-  .creds.open { display: block; }
+  .alias-box.open { display: block; }
 
   .otp-banner {
     display: none;
@@ -215,8 +215,7 @@
   }
   .msg-item:last-child { margin-bottom: 0; }
   .msg-top { display: flex; justify-content: space-between; gap: 8px; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
-  .msg-subj { font-weight: 600; font-size: 0.93rem; margin-bottom: 3px; }
-  .msg-intro { font-size: 0.82rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .msg-subj { font-weight: 600; font-size: 0.93rem; }
 
   .viewer { display: none; }
   .viewer.open { display: block; }
@@ -290,22 +289,22 @@
 <main class="wrap">
   <section class="card">
     <div class="addr-row">
-      <div class="addr-box" id="emailDisplay">Generating address…</div>
-      <button class="primary" id="copyEmailBtn" disabled>Copy</button>
+      <div class="addr-box" id="emailDisplay">—</div>
+      <button class="primary" id="copyEmailBtn">Copy</button>
     </div>
     <div class="controls">
       <button id="refreshBtn">Refresh</button>
       <button id="newInboxBtn">New Random</button>
       <button id="toggleCustomBtn">Custom</button>
-      <button id="toggleCredsBtn">Login Info</button>
+      <button id="toggleAliasBtn">Alias</button>
       <label class="toggle-lbl"><input type="checkbox" id="autoToggle" checked /> Auto (6s)</label>
     </div>
     <div class="custom-row" id="customRow">
       <input type="text" id="customUser" placeholder="username (a-z, 0-9)" autocapitalize="none" autocomplete="off" />
       <select id="domainSelect"></select>
-      <button class="primary" id="createCustomBtn">Create</button>
+      <button class="primary" id="createCustomBtn">Use</button>
     </div>
-    <div class="creds" id="credsBox"></div>
+    <div class="alias-box" id="aliasBox"></div>
     <div class="notice" id="notice"></div>
   </section>
 
@@ -337,7 +336,7 @@
   </section>
 
   <footer>
-    Receive-only disposable inbox &middot; Powered by <a id="providerLink" href="https://mail.gw" target="_blank" rel="noopener noreferrer">Mail.gw</a>
+    TempMail v4 &middot; Receive-only inbox via <a href="https://grabmail.io" target="_blank" rel="noopener noreferrer">GrabMail</a>
   </footer>
 </main>
 
@@ -345,31 +344,23 @@
 
 <script>
 (() => {
-  const PROVIDERS = [
-    { name: "Mail.gw", base: "https://api.mail.gw", web: "https://mail.gw" },
-    { name: "Mail.tm", base: "https://api.mail.tm", web: "https://mail.tm" }
-  ];
-  const STORE_KEY = "tm_standalone_v2";
+  const API = "https://grabmail.io/api/v1";
+  const STORE_KEY = "tm_grabmail_v4";
   const POLL_MS = 6000;
 
-  let activeProvider = PROVIDERS[0];
-  let state = { address: "", password: "", token: "", id: "", base: PROVIDERS[0].base };
-  let domains = [];
+  let domains = ["grabmail.io", "mixozia.com", "linqmail.com"];
+  let address = "";
+  let alias = "";
   let activeMsg = null;
   let showingHtml = false;
   let pollTimer = null;
   let toastTimer = null;
   let inFlight = false;
   let latestOtp = "";
+  let checkedMsgId = "";
   let deferredInstall = null;
 
   const $ = (id) => document.getElementById(id);
-
-  function setProvider(p) {
-    activeProvider = p;
-    $("providerLink").textContent = p.name;
-    $("providerLink").href = p.web;
-  }
 
   function haptic(ms = 20) {
     if (navigator.vibrate) navigator.vibrate(ms);
@@ -424,25 +415,64 @@
     $("notice").textContent = msg || "";
   }
 
-  function saveState() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {}
-  }
-
-  function loadState() {
-    try {
-      const raw = localStorage.getItem(STORE_KEY);
-      return raw ? JSON.parse(raw) : null;
-    } catch (_) { return null; }
-  }
-
   function randHex(bytes) {
     const arr = new Uint8Array(bytes);
     crypto.getRandomValues(arr);
     return Array.from(arr, (b) => b.toString(16).padStart(2, "0")).join("");
   }
 
-  function sleep(ms) {
-    return new Promise((r) => setTimeout(r, ms));
+  function populateDomains() {
+    const sel = $("domainSelect");
+    const prev = sel.value;
+    sel.innerHTML = "";
+    domains.forEach((d) => {
+      const o = document.createElement("option");
+      o.value = d;
+      o.textContent = "@" + d;
+      sel.appendChild(o);
+    });
+    if (prev && domains.includes(prev)) sel.value = prev;
+  }
+
+  async function loadDomains() {
+    try {
+      const res = await fetch(`${API}/domains`);
+      if (!res.ok) return;
+      const data = await res.json();
+      if (Array.isArray(data.public) && data.public.length) {
+        domains = data.public;
+        populateDomains();
+      }
+    } catch (_) {}
+  }
+
+  function renderIdentity() {
+    $("emailDisplay").textContent = address || "—";
+    $("aliasBox").textContent = alias
+      ? `Primary inbox:\n${address}\n\nPrivacy alias (forwards here, cannot read inbox):\n${alias}`
+      : `Primary inbox:\n${address}\n\nRefresh once to load forwarding alias.`;
+  }
+
+  function setInbox(newAddr, toastLabel) {
+    address = newAddr.toLowerCase();
+    alias = "";
+    checkedMsgId = "";
+    hideOtp();
+    closeViewer();
+    setNotice("");
+    try { localStorage.setItem(STORE_KEY, address); } catch (_) {}
+    renderIdentity();
+    renderMessages([]);
+    if (toastLabel) {
+      haptic(20);
+      showToast(toastLabel);
+    }
+    refreshInbox().then(schedulePoll);
+  }
+
+  function newRandomInbox(toastLabel) {
+    const domain = domains[Math.floor(Math.random() * domains.length)] || "grabmail.io";
+    setInbox(`tm${randHex(4)}@${domain}`, toastLabel);
   }
 
   async function copyText(str, label) {
@@ -468,138 +498,10 @@
     showToast(ok ? label : "Select text to copy");
   }
 
-  function extractCollection(data) {
-    if (Array.isArray(data)) return data;
-    return (data && Array.isArray(data["hydra:member"])) ? data["hydra:member"] : [];
-  }
-
-  async function apiCall(path, opts = {}, retries = 3) {
-    const base = opts.base || activeProvider.base;
-    const headers = { Accept: "application/json" };
-    if (opts.body !== undefined) headers["Content-Type"] = "application/json";
-    if (opts.auth && state.token) headers["Authorization"] = "Bearer " + state.token;
-
-    for (let attempt = 0; attempt < retries; attempt++) {
-      let res;
-      try {
-        res = await fetch(base + path, {
-          method: opts.method || "GET",
-          headers,
-          body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
-        });
-      } catch (err) {
-        if (attempt < retries - 1) {
-          await sleep(1200 * (attempt + 1));
-          continue;
-        }
-        throw new Error(`Could not reach ${base} (${err.message || "CORS/network"})`);
-      }
-
-      if (res.status === 429 && attempt < retries - 1) {
-        const ra = parseInt(res.headers.get("Retry-After") || "", 10);
-        const waitSec = Number.isFinite(ra) && ra > 0 ? ra : 6 * (attempt + 1);
-        setStatus("warn", `Limit (${waitSec}s)`);
-        setNotice(`API throttled (429). Waiting ${waitSec}s…`);
-        await sleep(waitSec * 1000);
-        setNotice("");
-        continue;
-      }
-
-      if (res.status === 401 && opts.auth && !opts._refreshed && state.address && state.password) {
-        await obtainToken(state.address, state.password);
-        return apiCall(path, { ...opts, _refreshed: true }, retries);
-      }
-
-      if (res.status === 204) return null;
-
-      let json = null;
-      try { json = await res.json(); } catch (_) {}
-
-      if (!res.ok) {
-        const detail = (json && (json["hydra:description"] || json.message || json.detail)) || `HTTP ${res.status}`;
-        throw new Error(detail);
-      }
-      return json;
-    }
-  }
-
-  async function fetchDomains() {
-    let lastErr = null;
-    for (const p of PROVIDERS) {
-      try {
-        const data = await apiCall("/domains", { base: p.base }, 2);
-        const list = extractCollection(data).filter((d) => d.isActive !== false).map((d) => d.domain);
-        if (list.length) {
-          setProvider(p);
-          domains = list;
-          const sel = $("domainSelect");
-          sel.innerHTML = "";
-          domains.forEach((d) => {
-            const o = document.createElement("option");
-            o.value = d;
-            o.textContent = "@" + d;
-            sel.appendChild(o);
-          });
-          return;
-        }
-      } catch (err) {
-        lastErr = err;
-      }
-    }
-    throw lastErr || new Error("No active domains available.");
-  }
-
-  async function obtainToken(address, password) {
-    const tok = await apiCall("/token", { method: "POST", body: { address, password } });
-    state.token = tok.token;
-    state.id = tok.id || state.id;
-    saveState();
-  }
-
-  async function createInbox(customLocal, chosenDomain) {
-    setStatus("busy", "Creating…");
-    setNotice("");
-    hideOtp();
-    closeViewer();
-    try {
-      if (!domains.length) await fetchDomains();
-      const domain = chosenDomain || domains[0];
-      const local = customLocal || ("tm" + randHex(5));
-      const address = `${local}@${domain}`.toLowerCase();
-      const password = randHex(10);
-
-      const acct = await apiCall("/accounts", { method: "POST", body: { address, password } });
-      await sleep(700);
-      state = { address, password, token: "", id: acct.id || "", base: activeProvider.base };
-      await obtainToken(address, password);
-
-      renderIdentity();
-      renderMessages([]);
-      setStatus("ok", "Ready");
-      $("customRow").classList.remove("open");
-      $("customUser").value = "";
-      haptic(20);
-      showToast("New inbox created");
-      schedulePoll();
-    } catch (err) {
-      setStatus("err", "Error");
-      setNotice(err.message);
-    }
-  }
-
-  function renderIdentity() {
-    $("emailDisplay").textContent = state.address || "—";
-    $("copyEmailBtn").disabled = !state.address;
-    $("credsBox").textContent = state.address
-      ? `Address: ${state.address}\nPassword: ${state.password}\nWebmail: ${activeProvider.web}`
-      : "No active inbox.";
-  }
-
-  function extractOtp(subject, textBody, htmlArr) {
+  function extractOtp(subject, textBody, htmlBody) {
     let body = textBody || "";
-    if (!body && htmlArr) {
-      const rawHtml = Array.isArray(htmlArr) ? htmlArr.join("\n") : String(htmlArr);
-      const parsed = new DOMParser().parseFromString(rawHtml, "text/html");
+    if (!body && htmlBody) {
+      const parsed = new DOMParser().parseFromString(String(htmlBody), "text/html");
       body = parsed.body ? parsed.body.textContent : "";
     }
     const combined = `${subject || ""} ${body}`;
@@ -620,6 +522,12 @@
   function hideOtp() {
     latestOtp = "";
     $("otpBanner").classList.remove("show");
+  }
+
+  function formatSender(from) {
+    if (!from) return "Unknown sender";
+    if (typeof from === "string") return from;
+    return `${from.name || ""} ${from.address ? `<${from.address}>` : ""}`.trim() || "Unknown sender";
   }
 
   function formatTime(iso) {
@@ -645,41 +553,51 @@
       const top = document.createElement("div");
       top.className = "msg-top";
       const from = document.createElement("span");
-      from.textContent = (m.from && (m.from.name || m.from.address)) || "Unknown sender";
+      from.textContent = formatSender(m.from);
       const dt = document.createElement("span");
-      dt.textContent = formatTime(m.createdAt);
+      dt.textContent = formatTime(m.date || m.createdAt);
       top.append(from, dt);
 
       const subj = document.createElement("div");
       subj.className = "msg-subj";
       subj.textContent = m.subject || "(No subject)";
 
-      const intro = document.createElement("div");
-      intro.className = "msg-intro";
-      intro.textContent = m.intro || "";
-
-      btn.append(top, subj, intro);
+      btn.append(top, subj);
       btn.addEventListener("click", () => openMessage(m.id));
       list.appendChild(btn);
     });
   }
 
+  async function fetchJson(url, opts) {
+    const res = await fetch(url, opts);
+    if (res.status === 429) {
+      throw new Error("Rate limited (429). Waiting a moment…");
+    }
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      const detail = (data && (data.error || data.message || data.detail)) || `HTTP ${res.status}`;
+      throw new Error(detail);
+    }
+    return data;
+  }
+
   async function openMessage(id) {
     setStatus("busy", "Loading…");
     try {
-      const msg = await apiCall("/messages/" + encodeURIComponent(id), { auth: true });
+      const msg = await fetchJson(
+        `${API}/message/${encodeURIComponent(id)}?mailbox=${encodeURIComponent(address)}`
+      );
       activeMsg = msg;
       showingHtml = false;
-      const fromStr = msg.from ? `${msg.from.name || ""} <${msg.from.address || ""}>`.trim() : "Unknown";
-      $("viewerMeta").textContent = `From: ${fromStr}\nSubject: ${msg.subject || "(No subject)"}\nReceived: ${formatTime(msg.createdAt)}`;
+      $("viewerMeta").textContent = `From: ${formatSender(msg.from)}\nSubject: ${msg.subject || "(No subject)"}\nReceived: ${formatTime(msg.date)}`;
       $("viewerText").textContent = msg.text || "(No plain-text body — tap Show HTML)";
       $("viewerText").style.display = "block";
       $("viewerHtml").style.display = "none";
 
-      const hasHtml = msg.html && (Array.isArray(msg.html) ? msg.html.length > 0 : String(msg.html).trim().length > 0);
+      const hasHtml = !!(msg.html && String(msg.html).trim().length > 0);
       $("toggleHtmlBtn").style.display = hasHtml ? "inline-block" : "none";
       $("toggleHtmlBtn").textContent = "Show HTML";
-      $("viewerHtml").srcdoc = hasHtml ? (Array.isArray(msg.html) ? msg.html.join("\n") : String(msg.html)) : "";
+      $("viewerHtml").srcdoc = hasHtml ? String(msg.html) : "";
 
       const otp = extractOtp(msg.subject, msg.text, msg.html);
       if (otp) showOtp(otp);
@@ -700,23 +618,31 @@
   }
 
   async function refreshInbox() {
-    if (!state.token || inFlight) return;
+    if (!address || inFlight) return;
     inFlight = true;
     setStatus("busy", "Checking…");
     try {
-      const data = await apiCall("/messages", { auth: true });
-      const msgs = extractCollection(data);
+      const data = await fetchJson(`${API}/mailbox?address=${encodeURIComponent(address)}`);
+      if (data.alias && data.alias !== alias) {
+        alias = data.alias;
+        renderIdentity();
+      }
+      const msgs = Array.isArray(data.messages) ? data.messages : [];
       renderMessages(msgs);
       $("lastChecked").textContent = "Checked " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      if (msgs.length && !activeMsg && !latestOtp) {
-        const newest = msgs[0];
-        const previewOtp = extractOtp(newest.subject, newest.intro, null);
-        if (previewOtp) {
-          showOtp(previewOtp);
+      setNotice("");
+
+      if (msgs.length && msgs[0].id !== checkedMsgId) {
+        checkedMsgId = msgs[0].id;
+        const subjectOtp = extractOtp(msgs[0].subject, "", "");
+        if (subjectOtp) {
+          showOtp(subjectOtp);
         } else {
-          const full = await apiCall("/messages/" + encodeURIComponent(newest.id), { auth: true });
-          const fullOtp = extractOtp(full.subject, full.text, full.html);
-          if (fullOtp) showOtp(fullOtp);
+          const full = await fetchJson(
+            `${API}/message/${encodeURIComponent(msgs[0].id)}?mailbox=${encodeURIComponent(address)}`
+          );
+          const bodyOtp = extractOtp(full.subject, full.text, full.html);
+          if (bodyOtp) showOtp(bodyOtp);
         }
       }
       setStatus("ok", "Live");
@@ -730,19 +656,19 @@
 
   function schedulePoll() {
     clearTimeout(pollTimer);
-    if (!$("autoToggle").checked || document.hidden || !state.token) return;
+    if (!$("autoToggle").checked || document.hidden || !address) return;
     pollTimer = setTimeout(async () => {
       await refreshInbox();
       schedulePoll();
     }, POLL_MS);
   }
 
-  $("copyEmailBtn").addEventListener("click", () => copyText(state.address, "Email copied"));
+  $("copyEmailBtn").addEventListener("click", () => copyText(address, "Email copied"));
   $("copyOtpBtn").addEventListener("click", () => copyText(latestOtp, "OTP copied"));
   $("refreshBtn").addEventListener("click", refreshInbox);
-  $("newInboxBtn").addEventListener("click", () => createInbox());
+  $("newInboxBtn").addEventListener("click", () => newRandomInbox("New inbox ready"));
   $("toggleCustomBtn").addEventListener("click", () => $("customRow").classList.toggle("open"));
-  $("toggleCredsBtn").addEventListener("click", () => $("credsBox").classList.toggle("open"));
+  $("toggleAliasBtn").addEventListener("click", () => $("aliasBox").classList.toggle("open"));
   $("closeMsgBtn").addEventListener("click", closeViewer);
   $("autoToggle").addEventListener("change", () => {
     if ($("autoToggle").checked) schedulePoll();
@@ -751,7 +677,9 @@
   $("createCustomBtn").addEventListener("click", () => {
     const clean = $("customUser").value.trim().toLowerCase().replace(/[^a-z0-9._-]/g, "");
     if (clean.length < 3) { setNotice("Enter at least 3 characters (a-z, 0-9)."); return; }
-    createInbox(clean, $("domainSelect").value);
+    $("customRow").classList.remove("open");
+    $("customUser").value = "";
+    setInbox(`${clean}@${$("domainSelect").value}`, "Custom inbox ready");
   });
   $("toggleHtmlBtn").addEventListener("click", () => {
     showingHtml = !showingHtml;
@@ -762,7 +690,10 @@
   $("deleteMsgBtn").addEventListener("click", async () => {
     if (!activeMsg) return;
     try {
-      await apiCall("/messages/" + encodeURIComponent(activeMsg.id), { method: "DELETE", auth: true });
+      await fetchJson(
+        `${API}/message/${encodeURIComponent(activeMsg.id)}?mailbox=${encodeURIComponent(address)}`,
+        { method: "DELETE" }
+      );
       closeViewer();
       showToast("Message deleted");
       await refreshInbox();
@@ -773,20 +704,15 @@
     else { refreshInbox().then(schedulePoll); }
   });
 
-  (async () => {
-    const saved = loadState();
-    if (saved && saved.address && saved.password && saved.token) {
-      const matched = PROVIDERS.find((p) => p.base === saved.base) || PROVIDERS[0];
-      setProvider(matched);
-      state = saved;
-      renderIdentity();
-      fetchDomains().catch(() => {});
-      await refreshInbox();
-      schedulePoll();
-    } else {
-      await createInbox();
-    }
-  })();
+  populateDomains();
+  loadDomains();
+  let saved = "";
+  try { saved = localStorage.getItem(STORE_KEY) || ""; } catch (_) {}
+  if (saved && saved.includes("@")) {
+    setInbox(saved, "");
+  } else {
+    newRandomInbox("");
+  }
 })();
 </script>
 </body>
