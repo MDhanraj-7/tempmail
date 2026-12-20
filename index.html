@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#0f1115" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
 <link rel="apple-touch-icon" href="./icon-192.png" />
-<title>TempMail Inbox</title>
+<title>TempMail</title>
 <style>
   :root {
     --bg: #0f1115;
@@ -23,62 +23,66 @@
     --accent-2: #22c55e;
     --danger: #ef4444;
     --warn: #f59e0b;
-    --radius: 12px;
+    --radius: 14px;
     --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
-  * { box-sizing: border-box; }
-  body {
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
     margin: 0;
+    padding: 0;
+    min-height: 100%;
+    overscroll-behavior-y: contain;
     font-family: var(--sans);
     background: var(--bg);
     color: var(--text);
     line-height: 1.45;
+    user-select: none;
   }
-  .wrap {
+  .appbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(15, 17, 21, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: calc(12px + env(safe-area-inset-top)) 14px 12px;
+  }
+  .appbar-inner {
     max-width: 720px;
     margin: 0 auto;
-    padding: 16px 14px 36px;
-  }
-  header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    margin-bottom: 14px;
   }
-  header h1 {
-    font-size: 1.15rem;
-    margin: 0;
-    letter-spacing: -0.01em;
-  }
-  .header-right {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
+  .brand { display: flex; align-items: center; gap: 9px; }
+  .brand img { width: 26px; height: 26px; border-radius: 7px; }
+  .brand h1 { font-size: 1.08rem; margin: 0; letter-spacing: -0.01em; }
+  .header-right { display: flex; align-items: center; gap: 8px; }
   .status-pill {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     color: var(--muted);
     background: var(--card);
     border: 1px solid var(--border);
     padding: 4px 10px;
     border-radius: 999px;
   }
-  .dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--muted);
-  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
   .dot.ok { background: var(--accent-2); }
   .dot.busy { background: var(--accent); }
   .dot.warn { background: var(--warn); }
   .dot.err { background: var(--danger); }
 
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 14px 14px calc(36px + env(safe-area-inset-bottom));
+  }
   .card {
     background: var(--card);
     border: 1px solid var(--border);
@@ -86,11 +90,7 @@
     padding: 14px;
     margin-bottom: 12px;
   }
-  .addr-row {
-    display: flex;
-    gap: 8px;
-    align-items: stretch;
-  }
+  .addr-row { display: flex; gap: 8px; align-items: stretch; }
   .addr-box {
     flex: 1;
     font-family: var(--mono);
@@ -98,53 +98,33 @@
     background: var(--card-2);
     border: 1px solid var(--border);
     color: var(--text);
-    border-radius: 8px;
-    padding: 10px 12px;
+    border-radius: 10px;
+    padding: 11px 12px;
     overflow-x: auto;
     white-space: nowrap;
+    user-select: text;
   }
   button {
     font-family: inherit;
-    font-size: 0.86rem;
+    font-size: 0.85rem;
     font-weight: 600;
     border: 1px solid var(--border);
     background: var(--card-2);
     color: var(--text);
     padding: 9px 13px;
-    border-radius: 8px;
+    border-radius: 10px;
     cursor: pointer;
     touch-action: manipulation;
+    transition: transform 0.08s ease;
   }
-  button:active { transform: scale(0.98); }
-  button.primary {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
-  }
-  button.good {
-    background: var(--accent-2);
-    border-color: var(--accent-2);
-    color: #06210f;
-  }
-  button.danger {
-    color: #fca5a5;
-    border-color: #4b2323;
-    background: #231416;
-  }
-  button.install-btn {
-    display: none;
-    padding: 5px 10px;
-    font-size: 0.78rem;
-  }
+  button:active { transform: scale(0.96); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.good { background: var(--accent-2); border-color: var(--accent-2); color: #06210f; }
+  button.danger { color: #fca5a5; border-color: #4b2323; background: #231416; }
+  button.install-btn { display: none; padding: 5px 11px; font-size: 0.78rem; }
   button:disabled { opacity: 0.55; cursor: not-allowed; }
 
-  .controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 10px;
-    align-items: center;
-  }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
   .toggle-lbl {
     margin-left: auto;
     display: inline-flex;
@@ -167,23 +147,26 @@
     background: var(--card-2);
     color: var(--text);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: 10px;
     padding: 9px 10px;
     font-size: 0.86rem;
     flex: 1;
     min-width: 120px;
+    user-select: text;
   }
   .creds {
     display: none;
     margin-top: 10px;
     padding: 10px;
-    border-radius: 8px;
+    border-radius: 10px;
     background: var(--card-2);
     border: 1px solid var(--border);
     font-family: var(--mono);
     font-size: 0.78rem;
     color: var(--muted);
     word-break: break-all;
+    white-space: pre-line;
+    user-select: text;
   }
   .creds.open { display: block; }
 
@@ -199,44 +182,39 @@
     margin-bottom: 12px;
   }
   .otp-banner.show { display: flex; }
-  .otp-label { font-size: 0.76rem; color: #86efac; text-transform: uppercase; letter-spacing: 0.04em; }
-  .otp-code { font-family: var(--mono); font-size: 1.55rem; font-weight: 700; letter-spacing: 0.1em; color: #fff; }
+  .otp-label { font-size: 0.74rem; color: #86efac; text-transform: uppercase; letter-spacing: 0.05em; }
+  .otp-code {
+    font-family: var(--mono);
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: #fff;
+    user-select: text;
+  }
 
   .section-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 10px;
-    font-size: 0.84rem;
+    font-size: 0.82rem;
     color: var(--muted);
   }
-  .empty {
-    text-align: center;
-    color: var(--muted);
-    padding: 26px 10px;
-    font-size: 0.9rem;
-  }
+  .empty { text-align: center; color: var(--muted); padding: 28px 10px; font-size: 0.9rem; }
   .msg-item {
     display: block;
     width: 100%;
     text-align: left;
     background: var(--card-2);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 11px 12px;
+    border-radius: 11px;
+    padding: 12px;
     margin-bottom: 8px;
     color: var(--text);
     font-weight: 400;
   }
   .msg-item:last-child { margin-bottom: 0; }
-  .msg-top {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    font-size: 0.78rem;
-    color: var(--muted);
-    margin-bottom: 4px;
-  }
+  .msg-top { display: flex; justify-content: space-between; gap: 8px; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
   .msg-subj { font-weight: 600; font-size: 0.93rem; margin-bottom: 3px; }
   .msg-intro { font-size: 0.82rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -249,6 +227,8 @@
     padding-bottom: 10px;
     border-bottom: 1px solid var(--border);
     word-break: break-word;
+    white-space: pre-line;
+    user-select: text;
   }
   .viewer-body {
     white-space: pre-wrap;
@@ -256,43 +236,58 @@
     font-size: 0.9rem;
     background: var(--card-2);
     padding: 12px;
-    border-radius: 8px;
+    border-radius: 10px;
     border: 1px solid var(--border);
     min-height: 80px;
+    user-select: text;
   }
   iframe.html-frame {
     width: 100%;
-    min-height: 300px;
+    min-height: 320px;
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: 10px;
     background: #fff;
     display: none;
   }
-  .notice {
-    font-size: 0.8rem;
-    color: var(--warn);
-    margin-top: 8px;
-    min-height: 1.1em;
+  .notice { font-size: 0.8rem; color: var(--warn); margin-top: 8px; min-height: 1.1em; }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 16px);
+    background: #232936;
+    color: #fff;
+    border: 1px solid var(--border);
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 500;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 50;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
   }
-  footer {
-    text-align: center;
-    font-size: 0.78rem;
-    color: var(--muted);
-    margin-top: 18px;
-  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  footer { text-align: center; font-size: 0.76rem; color: var(--muted); margin-top: 18px; }
   footer a { color: var(--accent); text-decoration: none; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>TempMail Inbox</h1>
+<header class="appbar">
+  <div class="appbar-inner">
+    <div class="brand">
+      <img src="./icon-192.png" alt="TempMail icon" />
+      <h1>TempMail</h1>
+    </div>
     <div class="header-right">
-      <button class="primary install-btn" id="installBtn">Install</button>
+      <button class="primary install-btn" id="installBtn">Install App</button>
       <div class="status-pill"><span class="dot" id="statusDot"></span><span id="statusText">Starting…</span></div>
     </div>
-  </header>
+  </div>
+</header>
 
+<main class="wrap">
   <section class="card">
     <div class="addr-row">
       <div class="addr-box" id="emailDisplay">Generating address…</div>
@@ -342,33 +337,66 @@
   </section>
 
   <footer>
-    Receive-only disposable inbox &middot; Powered by <a href="https://mail.tm" target="_blank" rel="noopener noreferrer">Mail.tm</a>
+    Receive-only disposable inbox &middot; Powered by <a id="providerLink" href="https://mail.gw" target="_blank" rel="noopener noreferrer">Mail.gw</a>
   </footer>
-</div>
+</main>
+
+<div class="toast" id="toast"></div>
 
 <script>
 (() => {
-  const BASE = "https://api.mail.tm";
-  const STORE_KEY = "tm_standalone_v1";
+  const PROVIDERS = [
+    { name: "Mail.gw", base: "https://api.mail.gw", web: "https://mail.gw" },
+    { name: "Mail.tm", base: "https://api.mail.tm", web: "https://mail.tm" }
+  ];
+  const STORE_KEY = "tm_standalone_v2";
   const POLL_MS = 6000;
 
-  let state = { address: "", password: "", token: "", id: "" };
+  let activeProvider = PROVIDERS[0];
+  let state = { address: "", password: "", token: "", id: "", base: PROVIDERS[0].base };
   let domains = [];
   let activeMsg = null;
   let showingHtml = false;
   let pollTimer = null;
+  let toastTimer = null;
   let inFlight = false;
   let latestOtp = "";
   let deferredInstall = null;
 
   const $ = (id) => document.getElementById(id);
 
-  // PWA Service Worker & Install button wiring
+  function setProvider(p) {
+    activeProvider = p;
+    $("providerLink").textContent = p.name;
+    $("providerLink").href = p.web;
+  }
+
+  function haptic(ms = 20) {
+    if (navigator.vibrate) navigator.vibrate(ms);
+  }
+
+  function showToast(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+  }
+
   if ("serviceWorker" in navigator) {
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloading = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (hadController && !reloading) {
+        reloading = true;
+        window.location.reload();
+      }
+    });
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+      navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(() => {});
     });
   }
+
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     deferredInstall = e;
@@ -377,6 +405,7 @@
   window.addEventListener("appinstalled", () => {
     deferredInstall = null;
     $("installBtn").style.display = "none";
+    showToast("TempMail installed");
   });
   $("installBtn").addEventListener("click", async () => {
     if (!deferredInstall) return;
@@ -416,7 +445,7 @@
     return new Promise((r) => setTimeout(r, ms));
   }
 
-  async function copyText(str, btn, doneLabel) {
+  async function copyText(str, label) {
     if (!str) return;
     let ok = false;
     try {
@@ -435,11 +464,8 @@
       try { ok = document.execCommand("copy"); } catch (_) {}
       document.body.removeChild(ta);
     }
-    if (btn) {
-      const old = btn.textContent;
-      btn.textContent = ok ? (doneLabel || "Copied!") : "Select & Copy";
-      setTimeout(() => { btn.textContent = old; }, 1400);
-    }
+    haptic(25);
+    showToast(ok ? label : "Select text to copy");
   }
 
   function extractCollection(data) {
@@ -448,31 +474,32 @@
   }
 
   async function apiCall(path, opts = {}, retries = 3) {
-    const headers = { Accept: "application/ld+json, application/json" };
+    const base = opts.base || activeProvider.base;
+    const headers = { Accept: "application/json" };
     if (opts.body !== undefined) headers["Content-Type"] = "application/json";
     if (opts.auth && state.token) headers["Authorization"] = "Bearer " + state.token;
 
     for (let attempt = 0; attempt < retries; attempt++) {
       let res;
       try {
-        res = await fetch(BASE + path, {
+        res = await fetch(base + path, {
           method: opts.method || "GET",
           headers,
           body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
         });
       } catch (err) {
         if (attempt < retries - 1) {
-          await sleep(1500 * (attempt + 1));
+          await sleep(1200 * (attempt + 1));
           continue;
         }
-        throw new Error("Network error. Check internet connection.");
+        throw new Error(`Could not reach ${base} (${err.message || "CORS/network"})`);
       }
 
       if (res.status === 429 && attempt < retries - 1) {
         const ra = parseInt(res.headers.get("Retry-After") || "", 10);
         const waitSec = Number.isFinite(ra) && ra > 0 ? ra : 6 * (attempt + 1);
-        setStatus("warn", `Rate limited (${waitSec}s)`);
-        setNotice(`API throttled (429). Waiting ${waitSec}s before retrying…`);
+        setStatus("warn", `Limit (${waitSec}s)`);
+        setNotice(`API throttled (429). Waiting ${waitSec}s…`);
         await sleep(waitSec * 1000);
         setNotice("");
         continue;
@@ -497,17 +524,29 @@
   }
 
   async function fetchDomains() {
-    const data = await apiCall("/domains");
-    domains = extractCollection(data).filter((d) => d.isActive !== false).map((d) => d.domain);
-    const sel = $("domainSelect");
-    sel.innerHTML = "";
-    domains.forEach((d) => {
-      const o = document.createElement("option");
-      o.value = d;
-      o.textContent = "@" + d;
-      sel.appendChild(o);
-    });
-    if (!domains.length) throw new Error("No active Mail.tm domains returned.");
+    let lastErr = null;
+    for (const p of PROVIDERS) {
+      try {
+        const data = await apiCall("/domains", { base: p.base }, 2);
+        const list = extractCollection(data).filter((d) => d.isActive !== false).map((d) => d.domain);
+        if (list.length) {
+          setProvider(p);
+          domains = list;
+          const sel = $("domainSelect");
+          sel.innerHTML = "";
+          domains.forEach((d) => {
+            const o = document.createElement("option");
+            o.value = d;
+            o.textContent = "@" + d;
+            sel.appendChild(o);
+          });
+          return;
+        }
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+    throw lastErr || new Error("No active domains available.");
   }
 
   async function obtainToken(address, password) {
@@ -531,7 +570,7 @@
 
       const acct = await apiCall("/accounts", { method: "POST", body: { address, password } });
       await sleep(700);
-      state = { address, password, token: "", id: acct.id || "" };
+      state = { address, password, token: "", id: acct.id || "", base: activeProvider.base };
       await obtainToken(address, password);
 
       renderIdentity();
@@ -539,6 +578,8 @@
       setStatus("ok", "Ready");
       $("customRow").classList.remove("open");
       $("customUser").value = "";
+      haptic(20);
+      showToast("New inbox created");
       schedulePoll();
     } catch (err) {
       setStatus("err", "Error");
@@ -550,7 +591,7 @@
     $("emailDisplay").textContent = state.address || "—";
     $("copyEmailBtn").disabled = !state.address;
     $("credsBox").textContent = state.address
-      ? `Address: ${state.address}\nPassword: ${state.password}\nWebmail: https://mail.tm`
+      ? `Address: ${state.address}\nPassword: ${state.password}\nWebmail: ${activeProvider.web}`
       : "No active inbox.";
   }
 
@@ -570,6 +611,7 @@
 
   function showOtp(code) {
     if (!code) return;
+    if (latestOtp !== code) haptic(40);
     latestOtp = code;
     $("otpCode").textContent = code;
     $("otpBanner").classList.add("show");
@@ -630,7 +672,6 @@
       showingHtml = false;
       const fromStr = msg.from ? `${msg.from.name || ""} <${msg.from.address || ""}>`.trim() : "Unknown";
       $("viewerMeta").textContent = `From: ${fromStr}\nSubject: ${msg.subject || "(No subject)"}\nReceived: ${formatTime(msg.createdAt)}`;
-      $("viewerMeta").style.whiteSpace = "pre-line";
       $("viewerText").textContent = msg.text || "(No plain-text body — tap Show HTML)";
       $("viewerText").style.display = "block";
       $("viewerHtml").style.display = "none";
@@ -638,18 +679,14 @@
       const hasHtml = msg.html && (Array.isArray(msg.html) ? msg.html.length > 0 : String(msg.html).trim().length > 0);
       $("toggleHtmlBtn").style.display = hasHtml ? "inline-block" : "none";
       $("toggleHtmlBtn").textContent = "Show HTML";
-      if (hasHtml) {
-        $("viewerHtml").srcdoc = Array.isArray(msg.html) ? msg.html.join("\n") : String(msg.html);
-      } else {
-        $("viewerHtml").srcdoc = "";
-      }
+      $("viewerHtml").srcdoc = hasHtml ? (Array.isArray(msg.html) ? msg.html.join("\n") : String(msg.html)) : "";
 
       const otp = extractOtp(msg.subject, msg.text, msg.html);
       if (otp) showOtp(otp);
 
       $("listCard").style.display = "none";
       $("viewerCard").classList.add("open");
-      setStatus("ok", "Ready");
+      setStatus("ok", "Live");
     } catch (err) {
       setStatus("err", "Error");
       setNotice(err.message);
@@ -700,8 +737,8 @@
     }, POLL_MS);
   }
 
-  $("copyEmailBtn").addEventListener("click", () => copyText(state.address, $("copyEmailBtn"), "Copied!"));
-  $("copyOtpBtn").addEventListener("click", () => copyText(latestOtp, $("copyOtpBtn"), "Copied!"));
+  $("copyEmailBtn").addEventListener("click", () => copyText(state.address, "Email copied"));
+  $("copyOtpBtn").addEventListener("click", () => copyText(latestOtp, "OTP copied"));
   $("refreshBtn").addEventListener("click", refreshInbox);
   $("newInboxBtn").addEventListener("click", () => createInbox());
   $("toggleCustomBtn").addEventListener("click", () => $("customRow").classList.toggle("open"));
@@ -727,6 +764,7 @@
     try {
       await apiCall("/messages/" + encodeURIComponent(activeMsg.id), { method: "DELETE", auth: true });
       closeViewer();
+      showToast("Message deleted");
       await refreshInbox();
     } catch (err) { setNotice(err.message); }
   });
@@ -736,11 +774,13 @@
   });
 
   (async () => {
-    try { await fetchDomains(); } catch (err) { setNotice(err.message); }
     const saved = loadState();
     if (saved && saved.address && saved.password && saved.token) {
+      const matched = PROVIDERS.find((p) => p.base === saved.base) || PROVIDERS[0];
+      setProvider(matched);
       state = saved;
       renderIdentity();
+      fetchDomains().catch(() => {});
       await refreshInbox();
       schedulePoll();
     } else {

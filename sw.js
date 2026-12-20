@@ -1,4 +1,4 @@
-const CACHE_NAME = "tempmail-pwa-v1";
+const CACHE_NAME = "tempmail-pwa-v3";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -26,12 +26,9 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
-
   const url = new URL(req.url);
-  // Always bypass cache for Mail.tm API and other external origins
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for app shell so updates load automatically, with cache fallback
   event.respondWith(
     fetch(req)
       .then((res) => {
