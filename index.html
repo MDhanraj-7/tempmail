@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<meta name="theme-color" content="#0f1115" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+<link rel="apple-touch-icon" href="./icon-192.png" />
+<title>TempMail Inbox</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --card: #171a21;
+    --card-2: #1f2430;
+    --border: #2a3140;
+    --text: #e8ecf4;
+    --muted: #9aa5b8;
+    --accent: #4f8cff;
+    --accent-2: #22c55e;
+    --danger: #ef4444;
+    --warn: #f59e0b;
+    --radius: 12px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 16px 14px 36px;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  header h1 {
+    font-size: 1.15rem;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+  .dot.ok { background: var(--accent-2); }
+  .dot.busy { background: var(--accent); }
+  .dot.warn { background: var(--warn); }
+  .dot.err { background: var(--danger); }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .addr-row {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+  .addr-box {
+    flex: 1;
+    font-family: var(--mono);
+    font-size: 0.92rem;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 10px 12px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  button {
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--card-2);
+    color: var(--text);
+    padding: 9px 13px;
+    border-radius: 8px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button:active { transform: scale(0.98); }
+  button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  button.good {
+    background: var(--accent-2);
+    border-color: var(--accent-2);
+    color: #06210f;
+  }
+  button.danger {
+    color: #fca5a5;
+    border-color: #4b2323;
+    background: #231416;
+  }
+  button.install-btn {
+    display: none;
+    padding: 5px 10px;
+    font-size: 0.78rem;
+  }
+  button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+    align-items: center;
+  }
+  .toggle-lbl {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .custom-row {
+    display: none;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .custom-row.open { display: flex; }
+  input[type="text"], select {
+    background: var(--card-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 10px;
+    font-size: 0.86rem;
+    flex: 1;
+    min-width: 120px;
+  }
+  .creds {
+    display: none;
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 8px;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    word-break: break-all;
+  }
+  .creds.open { display: block; }
+
+  .otp-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: rgba(34, 197, 94, 0.12);
+    border: 1px solid rgba(34, 197, 94, 0.45);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+  .otp-banner.show { display: flex; }
+  .otp-label { font-size: 0.76rem; color: #86efac; text-transform: uppercase; letter-spacing: 0.04em; }
+  .otp-code { font-family: var(--mono); font-size: 1.55rem; font-weight: 700; letter-spacing: 0.1em; color: #fff; }
+
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+  .empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 26px 10px;
+    font-size: 0.9rem;
+  }
+  .msg-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 12px;
+    margin-bottom: 8px;
+    color: var(--text);
+    font-weight: 400;
+  }
+  .msg-item:last-child { margin-bottom: 0; }
+  .msg-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .msg-subj { font-weight: 600; font-size: 0.93rem; margin-bottom: 3px; }
+  .msg-intro { font-size: 0.82rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .viewer { display: none; }
+  .viewer.open { display: block; }
+  .viewer-meta {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    word-break: break-word;
+  }
+  .viewer-body {
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 0.9rem;
+    background: var(--card-2);
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    min-height: 80px;
+  }
+  iframe.html-frame {
+    width: 100%;
+    min-height: 300px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    display: none;
+  }
+  .notice {
+    font-size: 0.8rem;
+    color: var(--warn);
+    margin-top: 8px;
+    min-height: 1.1em;
+  }
+  footer {
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 18px;
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>TempMail Inbox</h1>
+    <div class="header-right">
+      <button class="primary install-btn" id="installBtn">Install</button>
+      <div class="status-pill"><span class="dot" id="statusDot"></span><span id="statusText">Starting…</span></div>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="addr-row">
+      <div class="addr-box" id="emailDisplay">Generating address…</div>
+      <button class="primary" id="copyEmailBtn" disabled>Copy</button>
+    </div>
+    <div class="controls">
+      <button id="refreshBtn">Refresh</button>
+      <button id="newInboxBtn">New Random</button>
+      <button id="toggleCustomBtn">Custom</button>
+      <button id="toggleCredsBtn">Login Info</button>
+      <label class="toggle-lbl"><input type="checkbox" id="autoToggle" checked /> Auto (6s)</label>
+    </div>
+    <div class="custom-row" id="customRow">
+      <input type="text" id="customUser" placeholder="username (a-z, 0-9)" autocapitalize="none" autocomplete="off" />
+      <select id="domainSelect"></select>
+      <button class="primary" id="createCustomBtn">Create</button>
+    </div>
+    <div class="creds" id="credsBox"></div>
+    <div class="notice" id="notice"></div>
+  </section>
+
+  <section class="otp-banner" id="otpBanner">
+    <div>
+      <div class="otp-label">Detected Code</div>
+      <div class="otp-code" id="otpCode"></div>
+    </div>
+    <button class="good" id="copyOtpBtn">Copy Code</button>
+  </section>
+
+  <section class="card" id="listCard">
+    <div class="section-head">
+      <span>Messages (<span id="msgCount">0</span>)</span>
+      <span id="lastChecked">—</span>
+    </div>
+    <div id="msgList"><div class="empty">Waiting for incoming verification emails…</div></div>
+  </section>
+
+  <section class="card viewer" id="viewerCard">
+    <div class="controls" style="margin-top:0; margin-bottom:10px;">
+      <button id="closeMsgBtn">&larr; Back</button>
+      <button id="toggleHtmlBtn" style="display:none;">Show HTML</button>
+      <button class="danger" id="deleteMsgBtn" style="margin-left:auto;">Delete</button>
+    </div>
+    <div class="viewer-meta" id="viewerMeta"></div>
+    <div class="viewer-body" id="viewerText"></div>
+    <iframe class="html-frame" id="viewerHtml" sandbox="" title="Email HTML preview"></iframe>
+  </section>
+
+  <footer>
+    Receive-only disposable inbox &middot; Powered by <a href="https://mail.tm" target="_blank" rel="noopener noreferrer">Mail.tm</a>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const BASE = "https://api.mail.tm";
+  const STORE_KEY = "tm_standalone_v1";
+  const POLL_MS = 6000;
+
+  let state = { address: "", password: "", token: "", id: "" };
+  let domains = [];
+  let activeMsg = null;
+  let showingHtml = false;
+  let pollTimer = null;
+  let inFlight = false;
+  let latestOtp = "";
+  let deferredInstall = null;
+
+  const $ = (id) => document.getElementById(id);
+
+  // PWA Service Worker & Install button wiring
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstall = e;
+    $("installBtn").style.display = "inline-block";
+  });
+  window.addEventListener("appinstalled", () => {
+    deferredInstall = null;
+    $("installBtn").style.display = "none";
+  });
+  $("installBtn").addEventListener("click", async () => {
+    if (!deferredInstall) return;
+    deferredInstall.prompt();
+    await deferredInstall.userChoice;
+    deferredInstall = null;
+    $("installBtn").style.display = "none";
+  });
+
+  function setStatus(kind, text) {
+    $("statusDot").className = "dot " + kind;
+    $("statusText").textContent = text;
+  }
+
+  function setNotice(msg) {
+    $("notice").textContent = msg || "";
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) { return null; }
+  }
+
+  function randHex(bytes) {
+    const arr = new Uint8Array(bytes);
+    crypto.getRandomValues(arr);
+    return Array.from(arr, (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function sleep(ms) {
+    return new Promise((r) => setTimeout(r, ms));
+  }
+
+  async function copyText(str, btn, doneLabel) {
+    if (!str) return;
+    let ok = false;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(str);
+        ok = true;
+      }
+    } catch (_) {}
+    if (!ok) {
+      const ta = document.createElement("textarea");
+      ta.value = str;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { ok = document.execCommand("copy"); } catch (_) {}
+      document.body.removeChild(ta);
+    }
+    if (btn) {
+      const old = btn.textContent;
+      btn.textContent = ok ? (doneLabel || "Copied!") : "Select & Copy";
+      setTimeout(() => { btn.textContent = old; }, 1400);
+    }
+  }
+
+  function extractCollection(data) {
+    if (Array.isArray(data)) return data;
+    return (data && Array.isArray(data["hydra:member"])) ? data["hydra:member"] : [];
+  }
+
+  async function apiCall(path, opts = {}, retries = 3) {
+    const headers = { Accept: "application/ld+json, application/json" };
+    if (opts.body !== undefined) headers["Content-Type"] = "application/json";
+    if (opts.auth && state.token) headers["Authorization"] = "Bearer " + state.token;
+
+    for (let attempt = 0; attempt < retries; attempt++) {
+      let res;
+      try {
+        res = await fetch(BASE + path, {
+          method: opts.method || "GET",
+          headers,
+          body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+        });
+      } catch (err) {
+        if (attempt < retries - 1) {
+          await sleep(1500 * (attempt + 1));
+          continue;
+        }
+        throw new Error("Network error. Check internet connection.");
+      }
+
+      if (res.status === 429 && attempt < retries - 1) {
+        const ra = parseInt(res.headers.get("Retry-After") || "", 10);
+        const waitSec = Number.isFinite(ra) && ra > 0 ? ra : 6 * (attempt + 1);
+        setStatus("warn", `Rate limited (${waitSec}s)`);
+        setNotice(`API throttled (429). Waiting ${waitSec}s before retrying…`);
+        await sleep(waitSec * 1000);
+        setNotice("");
+        continue;
+      }
+
+      if (res.status === 401 && opts.auth && !opts._refreshed && state.address && state.password) {
+        await obtainToken(state.address, state.password);
+        return apiCall(path, { ...opts, _refreshed: true }, retries);
+      }
+
+      if (res.status === 204) return null;
+
+      let json = null;
+      try { json = await res.json(); } catch (_) {}
+
+      if (!res.ok) {
+        const detail = (json && (json["hydra:description"] || json.message || json.detail)) || `HTTP ${res.status}`;
+        throw new Error(detail);
+      }
+      return json;
+    }
+  }
+
+  async function fetchDomains() {
+    const data = await apiCall("/domains");
+    domains = extractCollection(data).filter((d) => d.isActive !== false).map((d) => d.domain);
+    const sel = $("domainSelect");
+    sel.innerHTML = "";
+    domains.forEach((d) => {
+      const o = document.createElement("option");
+      o.value = d;
+      o.textContent = "@" + d;
+      sel.appendChild(o);
+    });
+    if (!domains.length) throw new Error("No active Mail.tm domains returned.");
+  }
+
+  async function obtainToken(address, password) {
+    const tok = await apiCall("/token", { method: "POST", body: { address, password } });
+    state.token = tok.token;
+    state.id = tok.id || state.id;
+    saveState();
+  }
+
+  async function createInbox(customLocal, chosenDomain) {
+    setStatus("busy", "Creating…");
+    setNotice("");
+    hideOtp();
+    closeViewer();
+    try {
+      if (!domains.length) await fetchDomains();
+      const domain = chosenDomain || domains[0];
+      const local = customLocal || ("tm" + randHex(5));
+      const address = `${local}@${domain}`.toLowerCase();
+      const password = randHex(10);
+
+      const acct = await apiCall("/accounts", { method: "POST", body: { address, password } });
+      await sleep(700);
+      state = { address, password, token: "", id: acct.id || "" };
+      await obtainToken(address, password);
+
+      renderIdentity();
+      renderMessages([]);
+      setStatus("ok", "Ready");
+      $("customRow").classList.remove("open");
+      $("customUser").value = "";
+      schedulePoll();
+    } catch (err) {
+      setStatus("err", "Error");
+      setNotice(err.message);
+    }
+  }
+
+  function renderIdentity() {
+    $("emailDisplay").textContent = state.address || "—";
+    $("copyEmailBtn").disabled = !state.address;
+    $("credsBox").textContent = state.address
+      ? `Address: ${state.address}\nPassword: ${state.password}\nWebmail: https://mail.tm`
+      : "No active inbox.";
+  }
+
+  function extractOtp(subject, textBody, htmlArr) {
+    let body = textBody || "";
+    if (!body && htmlArr) {
+      const rawHtml = Array.isArray(htmlArr) ? htmlArr.join("\n") : String(htmlArr);
+      const parsed = new DOMParser().parseFromString(rawHtml, "text/html");
+      body = parsed.body ? parsed.body.textContent : "";
+    }
+    const combined = `${subject || ""} ${body}`;
+    const ctx = combined.match(/(?:code|otp|pin|passcode|verification|verify|token)[^\d]{0,28}\b(\d{4,8})\b/i);
+    if (ctx) return ctx[1];
+    const loose = combined.match(/\b(\d{4,8})\b/);
+    return loose ? loose[1] : "";
+  }
+
+  function showOtp(code) {
+    if (!code) return;
+    latestOtp = code;
+    $("otpCode").textContent = code;
+    $("otpBanner").classList.add("show");
+  }
+
+  function hideOtp() {
+    latestOtp = "";
+    $("otpBanner").classList.remove("show");
+  }
+
+  function formatTime(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    return isNaN(d) ? "" : d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  }
+
+  function renderMessages(msgs) {
+    $("msgCount").textContent = String(msgs.length);
+    const list = $("msgList");
+    list.innerHTML = "";
+    if (!msgs.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "Waiting for incoming verification emails…";
+      list.appendChild(empty);
+      return;
+    }
+    msgs.forEach((m) => {
+      const btn = document.createElement("button");
+      btn.className = "msg-item";
+      const top = document.createElement("div");
+      top.className = "msg-top";
+      const from = document.createElement("span");
+      from.textContent = (m.from && (m.from.name || m.from.address)) || "Unknown sender";
+      const dt = document.createElement("span");
+      dt.textContent = formatTime(m.createdAt);
+      top.append(from, dt);
+
+      const subj = document.createElement("div");
+      subj.className = "msg-subj";
+      subj.textContent = m.subject || "(No subject)";
+
+      const intro = document.createElement("div");
+      intro.className = "msg-intro";
+      intro.textContent = m.intro || "";
+
+      btn.append(top, subj, intro);
+      btn.addEventListener("click", () => openMessage(m.id));
+      list.appendChild(btn);
+    });
+  }
+
+  async function openMessage(id) {
+    setStatus("busy", "Loading…");
+    try {
+      const msg = await apiCall("/messages/" + encodeURIComponent(id), { auth: true });
+      activeMsg = msg;
+      showingHtml = false;
+      const fromStr = msg.from ? `${msg.from.name || ""} <${msg.from.address || ""}>`.trim() : "Unknown";
+      $("viewerMeta").textContent = `From: ${fromStr}\nSubject: ${msg.subject || "(No subject)"}\nReceived: ${formatTime(msg.createdAt)}`;
+      $("viewerMeta").style.whiteSpace = "pre-line";
+      $("viewerText").textContent = msg.text || "(No plain-text body — tap Show HTML)";
+      $("viewerText").style.display = "block";
+      $("viewerHtml").style.display = "none";
+
+      const hasHtml = msg.html && (Array.isArray(msg.html) ? msg.html.length > 0 : String(msg.html).trim().length > 0);
+      $("toggleHtmlBtn").style.display = hasHtml ? "inline-block" : "none";
+      $("toggleHtmlBtn").textContent = "Show HTML";
+      if (hasHtml) {
+        $("viewerHtml").srcdoc = Array.isArray(msg.html) ? msg.html.join("\n") : String(msg.html);
+      } else {
+        $("viewerHtml").srcdoc = "";
+      }
+
+      const otp = extractOtp(msg.subject, msg.text, msg.html);
+      if (otp) showOtp(otp);
+
+      $("listCard").style.display = "none";
+      $("viewerCard").classList.add("open");
+      setStatus("ok", "Ready");
+    } catch (err) {
+      setStatus("err", "Error");
+      setNotice(err.message);
+    }
+  }
+
+  function closeViewer() {
+    activeMsg = null;
+    $("viewerCard").classList.remove("open");
+    $("listCard").style.display = "block";
+  }
+
+  async function refreshInbox() {
+    if (!state.token || inFlight) return;
+    inFlight = true;
+    setStatus("busy", "Checking…");
+    try {
+      const data = await apiCall("/messages", { auth: true });
+      const msgs = extractCollection(data);
+      renderMessages(msgs);
+      $("lastChecked").textContent = "Checked " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      if (msgs.length && !activeMsg && !latestOtp) {
+        const newest = msgs[0];
+        const previewOtp = extractOtp(newest.subject, newest.intro, null);
+        if (previewOtp) {
+          showOtp(previewOtp);
+        } else {
+          const full = await apiCall("/messages/" + encodeURIComponent(newest.id), { auth: true });
+          const fullOtp = extractOtp(full.subject, full.text, full.html);
+          if (fullOtp) showOtp(fullOtp);
+        }
+      }
+      setStatus("ok", "Live");
+    } catch (err) {
+      setStatus("err", "Error");
+      setNotice(err.message);
+    } finally {
+      inFlight = false;
+    }
+  }
+
+  function schedulePoll() {
+    clearTimeout(pollTimer);
+    if (!$("autoToggle").checked || document.hidden || !state.token) return;
+    pollTimer = setTimeout(async () => {
+      await refreshInbox();
+      schedulePoll();
+    }, POLL_MS);
+  }
+
+  $("copyEmailBtn").addEventListener("click", () => copyText(state.address, $("copyEmailBtn"), "Copied!"));
+  $("copyOtpBtn").addEventListener("click", () => copyText(latestOtp, $("copyOtpBtn"), "Copied!"));
+  $("refreshBtn").addEventListener("click", refreshInbox);
+  $("newInboxBtn").addEventListener("click", () => createInbox());
+  $("toggleCustomBtn").addEventListener("click", () => $("customRow").classList.toggle("open"));
+  $("toggleCredsBtn").addEventListener("click", () => $("credsBox").classList.toggle("open"));
+  $("closeMsgBtn").addEventListener("click", closeViewer);
+  $("autoToggle").addEventListener("change", () => {
+    if ($("autoToggle").checked) schedulePoll();
+    else { clearTimeout(pollTimer); setStatus("ok", "Paused"); }
+  });
+  $("createCustomBtn").addEventListener("click", () => {
+    const clean = $("customUser").value.trim().toLowerCase().replace(/[^a-z0-9._-]/g, "");
+    if (clean.length < 3) { setNotice("Enter at least 3 characters (a-z, 0-9)."); return; }
+    createInbox(clean, $("domainSelect").value);
+  });
+  $("toggleHtmlBtn").addEventListener("click", () => {
+    showingHtml = !showingHtml;
+    $("viewerHtml").style.display = showingHtml ? "block" : "none";
+    $("viewerText").style.display = showingHtml ? "none" : "block";
+    $("toggleHtmlBtn").textContent = showingHtml ? "Show Text" : "Show HTML";
+  });
+  $("deleteMsgBtn").addEventListener("click", async () => {
+    if (!activeMsg) return;
+    try {
+      await apiCall("/messages/" + encodeURIComponent(activeMsg.id), { method: "DELETE", auth: true });
+      closeViewer();
+      await refreshInbox();
+    } catch (err) { setNotice(err.message); }
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) clearTimeout(pollTimer);
+    else { refreshInbox().then(schedulePoll); }
+  });
+
+  (async () => {
+    try { await fetchDomains(); } catch (err) { setNotice(err.message); }
+    const saved = loadState();
+    if (saved && saved.address && saved.password && saved.token) {
+      state = saved;
+      renderIdentity();
+      await refreshInbox();
+      schedulePoll();
+    } else {
+      await createInbox();
+    }
+  })();
+})();
+</script>
+</body>
+</html>
