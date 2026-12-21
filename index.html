@@ -271,6 +271,14 @@
   footer { text-align: center; font-size: 0.76rem; color: var(--muted); margin-top: 18px; }
   footer a { color: var(--accent); text-decoration: none; }
 </style>
+
+<style id="md-update-curve-css">
+.md-curve-pill,.md-curve-card{box-sizing:border-box!important;max-width:min(calc(100vw - 24px),440px)!important;line-height:1.38!important;text-wrap:balance;word-break:break-word;transition:border-radius .18s ease,padding .18s ease}
+.md-curve-pill{border-radius:999px!important;padding:9px 16px!important}
+.md-curve-pill button,.md-curve-pill a{border-radius:999px!important}
+.md-curve-card{border-radius:16px!important;padding:12px 16px!important}
+.md-curve-card button,.md-curve-card a{border-radius:10px!important}
+</style>
 </head>
 <body>
 <header class="appbar">
@@ -872,6 +880,34 @@
       inSubView = false;
     }
   });
+})();
+</script>
+
+<script id="md-update-curve-js">
+(()=>{if(window.__mdCurve)return;window.__mdCurve=1;
+const S=".toast,[id*='update' i],[class*='update' i],[data-update],[role='status'],[role='alert']";
+const seen=new WeakSet(),ro=window.ResizeObserver?new ResizeObserver(e=>e.forEach(x=>fit(x.target))):null;
+function ok(el){
+  if(!el||el.nodeType!==1||el.tagName==="BODY"||el.tagName==="HTML")return false;
+  const st=getComputedStyle(el);if(st.display==="none"||st.visibility==="hidden")return false;
+  const r=el.getBoundingClientRect();if(r.width<40||r.height<18||r.height>220)return false;
+  if(el.classList.contains("toast"))return true;
+  if(st.position!=="fixed"&&st.position!=="sticky")return false;
+  const m=((el.id||"")+" "+(typeof el.className==="string"?el.className:"")).toLowerCase();
+  const t=(el.textContent||"").toLowerCase();
+  return /update|toast/.test(m)||/update|new version|reload/.test(t);
+}
+function fit(el){
+  if(!ok(el))return;
+  const h=el.getBoundingClientRect().height,c=el.classList.contains("md-curve-card"),p=el.classList.contains("md-curve-pill");
+  if((!c&&!p&&h>56)||(p&&h>58)){el.classList.remove("md-curve-pill");el.classList.add("md-curve-card");}
+  else if((!c&&!p&&h<=56)||(c&&h<50)){el.classList.remove("md-curve-card");el.classList.add("md-curve-pill");}
+}
+let tm;const scan=()=>{document.querySelectorAll(S).forEach(el=>{if(!seen.has(el)){seen.add(el);ro&&ro.observe(el);}fit(el);});};
+const sched=()=>{clearTimeout(tm);tm=setTimeout(scan,40);};
+document.readyState==="loading"?document.addEventListener("DOMContentLoaded",scan):scan();
+addEventListener("resize",sched);
+window.MutationObserver&&document.body&&new MutationObserver(sched).observe(document.body,{attributes:true,attributeFilter:["class","style","hidden"],childList:true,subtree:true,characterData:true});
 })();
 </script>
 </body>
