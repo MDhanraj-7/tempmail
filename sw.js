@@ -1,4 +1,5 @@
-const CACHE_NAME = "tempmail-pwa-v5";
+// swipe-back-ts: 1797827965
+const CACHE_NAME = "tempmail-pwa-v6";
 const SHELL_ASSETS = [
   "./",
   "./index.html",

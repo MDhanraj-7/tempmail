@@ -336,7 +336,7 @@
   </section>
 
   <footer>
-    TempMail v5 &middot; Receive-only inbox via <a href="https://grabmail.io" target="_blank" rel="noopener noreferrer">GrabMail</a>
+    TempMail v6 &middot; Receive-only inbox via <a href="https://grabmail.io" target="_blank" rel="noopener noreferrer">GrabMail</a>
   </footer>
 </main>
 
@@ -713,6 +713,165 @@
   } else {
     newRandomInbox("");
   }
+})();
+</script>
+
+<script id="md-universal-swipe-back">
+(function () {
+  if (window.__mdSwipeBackReady) return;
+  window.__mdSwipeBackReady = true;
+
+  var inSubView = false;
+  var handlingPop = false;
+  var syncTimer = null;
+
+  var OVERLAY_KEYS = [
+    "modal", "drawer", "sidebar", "popup", "sheet",
+    "overlay", "viewer", "settings", "playlist", "queue",
+    "expanded", "fullscreen", "lightbox", "dialog", "menu"
+  ];
+  var SKIP_TAGS = { BUTTON: 1, A: 1, LI: 1, INPUT: 1, SPAN: 1, SVG: 1, PATH: 1 };
+
+  function isVisible(el) {
+    if (!el || !el.isConnected) return false;
+    var st = window.getComputedStyle(el);
+    if (st.display === "none" || st.visibility === "hidden" || parseFloat(st.opacity) === 0) return false;
+    var r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  }
+
+  function hasOverlayKey(el) {
+    var meta = ((el.id || "") + " " + (typeof el.className === "string" ? el.className : "")).toLowerCase();
+    for (var i = 0; i < OVERLAY_KEYS.length; i++) {
+      if (meta.indexOf(OVERLAY_KEYS[i]) !== -1) return true;
+    }
+    return false;
+  }
+
+  function findCloseBtnInside(container) {
+    var btns = container.querySelectorAll("button, a, [role='button']");
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      if (b.disabled || !isVisible(b)) continue;
+      var txt = (b.textContent || "").trim().toLowerCase();
+      var aria = (b.getAttribute("aria-label") || "").toLowerCase();
+      var cls = (typeof b.className === "string" ? b.className : "").toLowerCase();
+      if (
+        txt === "x" || txt === "×" || txt === "✕" || txt === "close" || txt === "back" ||
+        txt.indexOf("←") !== -1 || aria.indexOf("close") !== -1 || aria.indexOf("back") !== -1 ||
+        cls.indexOf("close") !== -1 || cls.indexOf("back") !== -1
+      ) {
+        return b;
+      }
+    }
+    return null;
+  }
+
+  function getActiveClosable() {
+    var viewer = document.getElementById("viewerCard");
+    if (viewer && viewer.classList.contains("open") && isVisible(viewer)) {
+      var closeMsg = document.getElementById("closeMsgBtn");
+      return function () { if (closeMsg) closeMsg.click(); else viewer.classList.remove("open"); };
+    }
+    var customRow = document.getElementById("customRow");
+    if (customRow && customRow.classList.contains("open") && isVisible(customRow)) {
+      return function () { customRow.classList.remove("open"); };
+    }
+    var aliasBox = document.getElementById("aliasBox");
+    if (aliasBox && aliasBox.classList.contains("open") && isVisible(aliasBox)) {
+      return function () { aliasBox.classList.remove("open"); };
+    }
+
+    var dialogs = document.querySelectorAll("dialog[open]");
+    for (var d = dialogs.length - 1; d >= 0; d--) {
+      if (isVisible(dialogs[d])) {
+        var dlg = dialogs[d];
+        return function () { dlg.close(); };
+      }
+    }
+
+    var btns = document.querySelectorAll("button, a, [role='button']");
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      if (b.disabled || !isVisible(b)) continue;
+      var txt = (b.textContent || "").trim().toLowerCase();
+      var aria = (b.getAttribute("aria-label") || "").toLowerCase();
+      if (
+        txt === "back" || txt.indexOf("←") !== -1 ||
+        txt.indexOf(" back") !== -1 || txt.indexOf("back ") !== -1 ||
+        aria === "back" || aria === "go back"
+      ) {
+        var backBtn = b;
+        return function () { backBtn.click(); };
+      }
+    }
+
+    var panels = document.querySelectorAll(".open, .show, .active, .visible, [aria-modal='true']");
+    for (var p = panels.length - 1; p >= 0; p--) {
+      var el = panels[p];
+      if (SKIP_TAGS[el.tagName] || !isVisible(el)) continue;
+      if (el.getAttribute("aria-modal") === "true" || hasOverlayKey(el)) {
+        var target = el;
+        return function () {
+          var cb = findCloseBtnInside(target);
+          if (cb) { cb.click(); return; }
+          target.classList.remove("open", "show", "active", "visible");
+        };
+      }
+    }
+    return null;
+  }
+
+  function syncState() {
+    if (handlingPop) return;
+    var closable = getActiveClosable();
+    if (closable && !inSubView) {
+      inSubView = true;
+      history.pushState({ mdBackGuard: true }, "");
+    } else if (!closable && inSubView) {
+      inSubView = false;
+      if (history.state && history.state.mdBackGuard) {
+        handlingPop = true;
+        history.back();
+        setTimeout(function () { handlingPop = false; }, 140);
+      }
+    }
+  }
+
+  function scheduleSync() {
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(syncState, 50);
+  }
+
+  document.addEventListener("click", function () {
+    scheduleSync();
+    setTimeout(syncState, 220);
+  }, true);
+
+  if (window.MutationObserver && document.body) {
+    new MutationObserver(scheduleSync).observe(document.body, {
+      attributes: true,
+      attributeFilter: ["class", "style", "open", "hidden", "aria-hidden"],
+      childList: true,
+      subtree: true
+    });
+  }
+
+  window.addEventListener("popstate", function () {
+    if (handlingPop) return;
+    var closeFn = getActiveClosable();
+    if (closeFn) {
+      inSubView = false;
+      handlingPop = true;
+      try { closeFn(); } catch (e) {}
+      setTimeout(function () {
+        handlingPop = false;
+        syncState();
+      }, 120);
+    } else {
+      inSubView = false;
+    }
+  });
 })();
 </script>
 </body>
