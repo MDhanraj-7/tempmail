@@ -23,10 +23,12 @@ jobs:
           done
 
       - name: Restore signing keystore
-        if: ${{ secrets.TEMPMAIL_KEYSTORE_B64 != '' }}
         env:
           KS_B64: ${{ secrets.TEMPMAIL_KEYSTORE_B64 }}
-        run: echo "$KS_B64" | base64 -d > android/app/tempmail.p12
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > android/app/tempmail.p12
+          fi
 
       - uses: actions/setup-java@v4
         with:
