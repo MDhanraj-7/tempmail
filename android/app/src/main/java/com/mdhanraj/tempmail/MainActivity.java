@@ -79,7 +79,7 @@ public class MainActivity extends Activity {
                     + "    if(!a||document.getElementById('tmApkUpd')) return;"
                     + "    var b=document.createElement('div'); b.id='tmApkUpd';"
                     + "    b.style.cssText='position:fixed;bottom:14px;left:14px;right:14px;z-index:99999;background:#0f172a;border:1px solid #10b981;color:#fff;padding:12px 14px;border-radius:14px;display:flex;justify-content:space-between;align-items:center;font:600 13px sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.45)';"
-                    + "    b.innerHTML='<span>Update '+d.tag_name+' available</span><button style="background:#10b981;color:#052e16;border:0;padding:6px 12px;border-radius:8px;font-weight:700">Update</button>';"
+                    + "    b.innerHTML='<span>Update '+d.tag_name+' available</span><button style=\"background:#10b981;color:#052e16;border:0;padding:6px 12px;border-radius:8px;font-weight:700\">Update</button>';"
                     + "    b.querySelector('button').onclick=function(){ AndroidBridge.openUrl(a.browser_download_url); };"
                     + "    document.body.appendChild(b);"
                     + "  }).catch(function(){});"
