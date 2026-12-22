@@ -1,7 +1,8 @@
+// multi-ts: 1797958912
 // splash-ts: 1797957876
 // curve-ui-ts: 1797828305
 // swipe-back-ts: 1797827965
-const CACHE_NAME = "tempmail-pwa-v9";
+const CACHE_NAME = "tempmail-pwa-v10";
 const SHELL_ASSETS = [
   "./",
   "./index.html",

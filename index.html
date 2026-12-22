@@ -314,6 +314,16 @@
 @keyframes tmPulse{0%{transform:scale(.95);opacity:.9}100%{transform:scale(2.35);opacity:0}}
 @keyframes tmTextUp{to{opacity:1;transform:translateY(0)}}
 </style>
+
+<style id="tm-multi-css">
+#tm-multi-bar{display:flex;align-items:center;gap:6px;padding:7px 10px;background:rgba(15,23,42,.92);border-bottom:1px solid rgba(77,136,248,.28);overflow-x:auto;scrollbar-width:none;position:sticky;top:0;z-index:9990}
+#tm-multi-bar::-webkit-scrollbar{display:none}
+.tm-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:#1e293b;border:1px solid rgba(148,163,184,.25);color:#cbd5e1;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;flex-shrink:0}
+.tm-chip.active{background:rgba(77,136,248,.22);border-color:#4d88f8;color:#fff}
+.tm-chip .tm-gdot{width:7px;height:7px;border-radius:50%;background:#16b955;flex-shrink:0}
+.tm-chip .tm-del{border:0;background:transparent;color:#94a3b8;font-size:14px;line-height:1;padding:0 0 0 2px;cursor:pointer}
+.tm-add-btn{padding:5px 11px;border-radius:999px;border:1px dashed #22c55e;background:rgba(22,185,85,.12);color:#4ade80;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;flex-shrink:0}
+</style>
 </head>
 <body>
 <!-- tm-splash-start -->
@@ -976,10 +986,89 @@ window.MutationObserver&&document.body&&new MutationObserver(sched).observe(docu
 </script>
 
 <script id="tm-splash-js">
-(()=>{const s=document.getElementById("tm-splash");if(!s)return;
+(()=>{const s=document.getElementById("tm-splash");if(!s)return;if(sessionStorage.getItem("__tm_skip_splash")){sessionStorage.removeItem("__tm_skip_splash");s.remove();return;}
 const hide=()=>{if(s.dataset.done)return;s.dataset.done="1";s.classList.add("tm-out");setTimeout(()=>s.remove(),680);};
 setTimeout(hide,4050);
 setTimeout(()=>{if(document.getElementById("tm-splash"))hide();},4900);
+})();
+</script>
+
+<script id="tm-multi-js">
+(()=>{if(window.__tmMulti)return;window.__tmMulti=1;
+const VK="__tm_vault_v1",RE=/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
+const rawClear=Storage.prototype.clear;
+Storage.prototype.clear=function(){
+  const keep=this===localStorage?localStorage.getItem(VK):null;
+  rawClear.call(this);
+  if(keep&&this===localStorage)localStorage.setItem(VK,keep);
+};
+const loadV=()=>{try{return JSON.parse(localStorage.getItem(VK)||"")||{active:"",list:[]};}catch(_){return {active:"",list:[]};}};
+const saveV=(v)=>localStorage.setItem(VK,JSON.stringify(v));
+const snapLS=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k!==VK)o[k]=localStorage.getItem(k);}return o;};
+const snapSS=()=>{const o={};for(let i=0;i<sessionStorage.length;i++){const k=sessionStorage.key(i);if(k&&k!=="__tm_skip_splash")o[k]=sessionStorage.getItem(k);}return o;};
+function detectEmail(){
+  for(let i=0;i<localStorage.length;i++){
+    const k=localStorage.key(i);if(!k||k===VK)continue;
+    const m=(localStorage.getItem(k)||"").match(RE);
+    if(m&&!/example\.com|duck\.com$/i.test(m[0]))return m[0].toLowerCase();
+  }
+  const el=document.querySelector("#emailAddr,#mailAddr,[id*='email' i],[class*='email' i]");
+  const m=((el&&(el.value||el.textContent))||document.body.innerText||"").match(RE);
+  return m?m[0].toLowerCase():"";
+}
+function upsertCurrent(){
+  const em=detectEmail();if(!em)return;
+  const v=loadV(),now=Date.now(),ls=snapLS(),ss=snapSS();
+  const idx=v.list.findIndex(x=>x.email===em);
+  const item={email:em,ls,ss,ts:now};
+  if(idx>=0)v.list[idx]=item;else v.list.unshift(item);
+  v.active=em;saveV(v);render(v);
+}
+function applySnap(item,v){
+  const keep=JSON.stringify(v);
+  for(const k of Object.keys(localStorage))if(k!==VK)localStorage.removeItem(k);
+  for(const k of Object.keys(sessionStorage))sessionStorage.removeItem(k);
+  if(item){
+    Object.entries(item.ls||{}).forEach(([k,val])=>localStorage.setItem(k,val));
+    Object.entries(item.ss||{}).forEach(([k,val])=>sessionStorage.setItem(k,val));
+  }
+  localStorage.setItem(VK,keep);
+  sessionStorage.setItem("__tm_skip_splash","1");
+  location.reload();
+}
+function render(v){
+  let bar=document.getElementById("tm-multi-bar");
+  if(!bar){bar=document.createElement("div");bar.id="tm-multi-bar";document.body.prepend(bar);}
+  bar.innerHTML="";
+  v.list.forEach(item=>{
+    const c=document.createElement("div");
+    c.className="tm-chip"+(item.email===v.active?" active":"");
+    const short=item.email.split("@")[0].slice(0,12)+"@"+item.email.split("@")[1].split(".")[0];
+    c.innerHTML='<span class="tm-gdot"></span><span></span><button class="tm-del" title="Remove">×</button>';
+    c.querySelector("span:nth-child(2)").textContent=short;
+    c.onclick=(e)=>{
+      if(e.target.classList.contains("tm-del")||item.email===v.active)return;
+      upsertCurrent();const nv=loadV();nv.active=item.email;
+      const target=nv.list.find(x=>x.email===item.email);
+      applySnap(target,nv);
+    };
+    c.querySelector(".tm-del").onclick=(e)=>{
+      e.stopPropagation();
+      const nv=loadV();nv.list=nv.list.filter(x=>x.email!==item.email);
+      if(nv.active===item.email){
+        const next=nv.list[0]||null;nv.active=next?next.email:"";
+        applySnap(next,nv);
+      }else{saveV(nv);render(nv);}
+    };
+    bar.appendChild(c);
+  });
+  const add=document.createElement("button");
+  add.type="button";add.className="tm-add-btn";add.textContent="+ New Mail";
+  add.onclick=()=>{upsertCurrent();const nv=loadV();nv.active="";applySnap(null,nv);};
+  bar.appendChild(add);
+}
+window.addEventListener("load",()=>{render(loadV());setTimeout(upsertCurrent,700);setTimeout(upsertCurrent,2200);});
+setInterval(upsertCurrent,3500);
 })();
 </script>
 </body>
