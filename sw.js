@@ -1,8 +1,23 @@
-// multi-ts: 1797958912
-// splash-ts: 1797957876
+// tm-sw-ts: 1797959136
+/* tm-sw-upd-hook */
+self.addEventListener("message", (e) => {
+  if (e.data === "SKIP_WAITING" || (e.data && e.data.type === "SKIP_WAITING")) {
+    self.skipWaiting();
+  }
+});
+self.addEventListener("fetch", (e) => {
+  try {
+    const u = new URL(e.request.url);
+    if (u.searchParams.has("_chk") || u.searchParams.has("_upd")) {
+      e.respondWith(fetch(e.request, { cache: "no-store" }));
+      e.stopImmediatePropagation();
+    }
+  } catch (_) {}
+});
+/* /tm-sw-upd-hook */
 // curve-ui-ts: 1797828305
 // swipe-back-ts: 1797827965
-const CACHE_NAME = "tempmail-pwa-v10";
+const CACHE_NAME = "tempmail-pwa-v11";
 const SHELL_ASSETS = [
   "./",
   "./index.html",

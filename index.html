@@ -315,14 +315,27 @@
 @keyframes tmTextUp{to{opacity:1;transform:translateY(0)}}
 </style>
 
-<style id="tm-multi-css">
-#tm-multi-bar{display:flex;align-items:center;gap:6px;padding:7px 10px;background:rgba(15,23,42,.92);border-bottom:1px solid rgba(77,136,248,.28);overflow-x:auto;scrollbar-width:none;position:sticky;top:0;z-index:9990}
+<meta name="tm-build" content="1797959136">
+<style id="tm-pro-css">
+#tm-multi-bar{display:flex;align-items:center;gap:6px;padding:7px 10px;background:rgba(13,16,21,.95);border-bottom:1px solid rgba(77,136,248,.28);overflow-x:auto;scrollbar-width:none;position:sticky;top:0;z-index:9990}
 #tm-multi-bar::-webkit-scrollbar{display:none}
-.tm-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:#1e293b;border:1px solid rgba(148,163,184,.25);color:#cbd5e1;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;flex-shrink:0}
+.tm-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:#1a2232;border:1px solid rgba(148,163,184,.25);color:#cbd5e1;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;flex-shrink:0}
 .tm-chip.active{background:rgba(77,136,248,.22);border-color:#4d88f8;color:#fff}
 .tm-chip .tm-gdot{width:7px;height:7px;border-radius:50%;background:#16b955;flex-shrink:0}
 .tm-chip .tm-del{border:0;background:transparent;color:#94a3b8;font-size:14px;line-height:1;padding:0 0 0 2px;cursor:pointer}
 .tm-add-btn{padding:5px 11px;border-radius:999px;border:1px dashed #22c55e;background:rgba(22,185,85,.12);color:#4ade80;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;flex-shrink:0}
+#tm-upd-bar,#tm-upd-toast{position:fixed!important;left:50%!important;transform:translateX(-50%)!important;z-index:99999!important;box-sizing:border-box!important;background:rgba(13,21,34,.96)!important;backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important;border:1px solid rgba(77,136,248,.48)!important;box-shadow:0 10px 28px rgba(0,0,0,.5)!important;color:#f1f5f9!important;font-family:inherit!important}
+#tm-upd-bar{width:min(calc(100vw - 24px),400px)!important;display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:8px 10px!important;transition:border-radius .18s ease,padding .18s ease!important}
+#tm-upd-bar.tm-row{border-radius:999px!important;padding:6px 8px 6px 14px!important}
+#tm-upd-bar.tm-stack{border-radius:16px!important;padding:10px 14px!important}
+#tm-upd-bar .tm-txt{flex:1 1 auto!important;min-width:max-content!important;white-space:nowrap!important;font-size:13px!important;font-weight:600!important}
+#tm-upd-bar .tm-acts{display:inline-flex!important;align-items:center!important;gap:6px!important;margin-left:auto!important;flex-shrink:0!important}
+#tm-upd-bar.tm-stack .tm-acts{width:100%!important;justify-content:flex-end!important;margin-left:0!important}
+#tm-upd-bar .tm-go{background:#4d88f8!important;color:#fff!important;border:0!important;white-space:nowrap!important;padding:6px 13px!important;font-size:12.5px!important;font-weight:700!important;border-radius:999px!important;cursor:pointer!important}
+#tm-upd-bar.tm-stack .tm-go{border-radius:10px!important}
+#tm-upd-bar .tm-go:disabled{opacity:.7!important}
+#tm-upd-bar .tm-x{width:26px!important;height:26px!important;border:0!important;background:transparent!important;color:#94a3b8!important;font-size:16px!important;border-radius:999px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;cursor:pointer!important;padding:0!important}
+#tm-upd-toast{border-radius:999px!important;padding:7px 15px!important;font-size:12.5px!important;font-weight:600!important;white-space:nowrap!important;border-color:rgba(22,185,85,.55)!important;color:#86efac!important}
 </style>
 </head>
 <body>
@@ -986,26 +999,31 @@ window.MutationObserver&&document.body&&new MutationObserver(sched).observe(docu
 </script>
 
 <script id="tm-splash-js">
-(()=>{const s=document.getElementById("tm-splash");if(!s)return;if(sessionStorage.getItem("__tm_skip_splash")){sessionStorage.removeItem("__tm_skip_splash");s.remove();return;}
+(()=>{const s=document.getElementById("tm-splash");if(!s)return;if(sessionStorage.getItem("__tm_skip_splash")){sessionStorage.removeItem("__tm_skip_splash");s.remove();return;}if(sessionStorage.getItem("__tm_skip_splash")){sessionStorage.removeItem("__tm_skip_splash");s.remove();return;}
 const hide=()=>{if(s.dataset.done)return;s.dataset.done="1";s.classList.add("tm-out");setTimeout(()=>s.remove(),680);};
 setTimeout(hide,4050);
 setTimeout(()=>{if(document.getElementById("tm-splash"))hide();},4900);
 })();
 </script>
 
-<script id="tm-multi-js">
-(()=>{if(window.__tmMulti)return;window.__tmMulti=1;
+<script id="tm-pro-js">
+(()=>{if(window.__tmProReady)return;window.__tmProReady=1;
 const VK="__tm_vault_v1",RE=/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
+const curMeta=document.querySelector('meta[name="tm-build"]');
+const CUR=curMeta?curMeta.content:"";
+let swReg=null,restarting=false,dismissed=false;
+
+/* --- 1. Multi-Mail Vault (purana mail safe + multi-inbox switch) --- */
 const rawClear=Storage.prototype.clear;
 Storage.prototype.clear=function(){
   const keep=this===localStorage?localStorage.getItem(VK):null;
   rawClear.call(this);
   if(keep&&this===localStorage)localStorage.setItem(VK,keep);
 };
-const loadV=()=>{try{return JSON.parse(localStorage.getItem(VK)||"")||{active:"",list:[]};}catch(_){return {active:"",list:[]};}};
+const loadV=()=>{try{return JSON.parse(localStorage.getItem(VK)||"")||{active:"",list:[]};}catch(_){return{active:"",list:[]};}};
 const saveV=(v)=>localStorage.setItem(VK,JSON.stringify(v));
-const snapLS=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k!==VK)o[k]=localStorage.getItem(k);}return o;};
-const snapSS=()=>{const o={};for(let i=0;i<sessionStorage.length;i++){const k=sessionStorage.key(i);if(k&&k!=="__tm_skip_splash")o[k]=sessionStorage.getItem(k);}return o;};
+const snap=(st,skip)=>{const o={};for(let i=0;i<st.length;i++){const k=st.key(i);if(k&&k!==skip)o[k]=st.getItem(k);}return o;};
+
 function detectEmail(){
   for(let i=0;i<localStorage.length;i++){
     const k=localStorage.key(i);if(!k||k===VK)continue;
@@ -1018,16 +1036,15 @@ function detectEmail(){
 }
 function upsertCurrent(){
   const em=detectEmail();if(!em)return;
-  const v=loadV(),now=Date.now(),ls=snapLS(),ss=snapSS();
+  const v=loadV(),item={email:em,ls:snap(localStorage,VK),ss:snap(sessionStorage,"__tm_skip_splash"),ts:Date.now()};
   const idx=v.list.findIndex(x=>x.email===em);
-  const item={email:em,ls,ss,ts:now};
   if(idx>=0)v.list[idx]=item;else v.list.unshift(item);
-  v.active=em;saveV(v);render(v);
+  v.active=em;saveV(v);renderBar(v);
 }
-function applySnap(item,v){
+function switchSnap(item,v){
   const keep=JSON.stringify(v);
-  for(const k of Object.keys(localStorage))if(k!==VK)localStorage.removeItem(k);
-  for(const k of Object.keys(sessionStorage))sessionStorage.removeItem(k);
+  Object.keys(localStorage).forEach(k=>{if(k!==VK)localStorage.removeItem(k);});
+  Object.keys(sessionStorage).forEach(k=>sessionStorage.removeItem(k));
   if(item){
     Object.entries(item.ls||{}).forEach(([k,val])=>localStorage.setItem(k,val));
     Object.entries(item.ss||{}).forEach(([k,val])=>sessionStorage.setItem(k,val));
@@ -1036,39 +1053,134 @@ function applySnap(item,v){
   sessionStorage.setItem("__tm_skip_splash","1");
   location.reload();
 }
-function render(v){
+function renderBar(v){
   let bar=document.getElementById("tm-multi-bar");
   if(!bar){bar=document.createElement("div");bar.id="tm-multi-bar";document.body.prepend(bar);}
   bar.innerHTML="";
   v.list.forEach(item=>{
     const c=document.createElement("div");
     c.className="tm-chip"+(item.email===v.active?" active":"");
-    const short=item.email.split("@")[0].slice(0,12)+"@"+item.email.split("@")[1].split(".")[0];
-    c.innerHTML='<span class="tm-gdot"></span><span></span><button class="tm-del" title="Remove">×</button>';
-    c.querySelector("span:nth-child(2)").textContent=short;
+    const [u,d]=item.email.split("@");
+    const lbl=u.slice(0,12)+"@"+(d||"").split(".")[0];
+    c.innerHTML='<span class="tm-gdot"></span><span></span><button type="button" class="tm-del" title="Remove">×</button>';
+    c.querySelector("span:nth-child(2)").textContent=lbl;
     c.onclick=(e)=>{
       if(e.target.classList.contains("tm-del")||item.email===v.active)return;
       upsertCurrent();const nv=loadV();nv.active=item.email;
-      const target=nv.list.find(x=>x.email===item.email);
-      applySnap(target,nv);
+      switchSnap(nv.list.find(x=>x.email===item.email),nv);
     };
     c.querySelector(".tm-del").onclick=(e)=>{
       e.stopPropagation();
       const nv=loadV();nv.list=nv.list.filter(x=>x.email!==item.email);
       if(nv.active===item.email){
-        const next=nv.list[0]||null;nv.active=next?next.email:"";
-        applySnap(next,nv);
-      }else{saveV(nv);render(nv);}
+        const nxt=nv.list[0]||null;nv.active=nxt?nxt.email:"";
+        switchSnap(nxt,nv);
+      }else{saveV(nv);renderBar(nv);}
     };
     bar.appendChild(c);
   });
   const add=document.createElement("button");
   add.type="button";add.className="tm-add-btn";add.textContent="+ New Mail";
-  add.onclick=()=>{upsertCurrent();const nv=loadV();nv.active="";applySnap(null,nv);};
+  add.onclick=()=>{upsertCurrent();const nv=loadV();nv.active="";switchSnap(null,nv);};
   bar.appendChild(add);
 }
-window.addEventListener("load",()=>{render(loadV());setTimeout(upsertCurrent,700);setTimeout(upsertCurrent,2200);});
+
+/* --- 2. In-App OTA Update + Auto-Restart (localStorage/emails untouched) --- */
+function topGap(){
+  const mb=document.getElementById("tm-multi-bar");
+  const hd=document.querySelector("header,.header,.topbar");
+  const b=Math.max(mb?mb.getBoundingClientRect().bottom:0,hd?hd.getBoundingClientRect().bottom:0,52);
+  return Math.max(58,Math.min(130,Math.round(b+8)));
+}
+function showToast(msg){
+  const t=document.createElement("div");t.id="tm-upd-toast";t.textContent=msg;t.style.top=topGap()+"px";
+  document.body.appendChild(t);setTimeout(()=>t.remove(),2300);
+}
+const u0=new URL(location.href);
+if(u0.searchParams.has("_upd")){
+  u0.searchParams.delete("_upd");
+  history.replaceState(history.state,"",u0.pathname+u0.search+u0.hash);
+  window.addEventListener("load",()=>showToast("App Updated ✓"));
+}
+function fitUpd(bar){
+  if(!bar)return;
+  bar.style.top=topGap()+"px";
+  const tx=bar.querySelector(".tm-txt"),ac=bar.querySelector(".tm-acts");
+  if(!tx||!ac)return;
+  const stk=Math.abs(ac.getBoundingClientRect().top-tx.getBoundingClientRect().top)>10||bar.getBoundingClientRect().height>54;
+  bar.classList.toggle("tm-stack",stk);bar.classList.toggle("tm-row",!stk);
+}
+function restartNow(){
+  if(restarting)return;restarting=true;
+  upsertCurrent();
+  sessionStorage.setItem("__tm_skip_splash","1");
+  const u=new URL(location.href);u.searchParams.set("_upd",Date.now());
+  location.replace(u.toString());
+}
+async function applyUpdate(btn){
+  if(restarting)return;
+  upsertCurrent();
+  if(btn){btn.disabled=true;btn.textContent="Restarting…";}
+  if("serviceWorker" in navigator){
+    navigator.serviceWorker.addEventListener("controllerchange",restartNow,{once:true});
+  }
+  try{
+    if("caches" in window){
+      const ks=await caches.keys();
+      await Promise.all(ks.map(k=>caches.delete(k)));
+    }
+    const r=swReg||("serviceWorker" in navigator?await navigator.serviceWorker.getRegistration():null);
+    if(r){
+      await r.update().catch(()=>{});
+      if(r.waiting){r.waiting.postMessage({type:"SKIP_WAITING"});r.waiting.postMessage("SKIP_WAITING");}
+    }
+  }catch(_){}
+  setTimeout(restartNow,900);
+}
+function showBanner(){
+  if(dismissed||document.getElementById("tm-upd-bar"))return;
+  const bar=document.createElement("div");
+  bar.id="tm-upd-bar";bar.className="tm-row";
+  bar.innerHTML='<span class="tm-txt">Naya Update Ready hai</span><div class="tm-acts"><button type="button" class="tm-go">Update Now</button><button type="button" class="tm-x" aria-label="Close">×</button></div>';
+  const go=bar.querySelector(".tm-go");
+  go.onclick=()=>applyUpdate(go);
+  bar.querySelector(".tm-x").onclick=()=>{dismissed=true;bar.remove();};
+  document.body.appendChild(bar);
+  requestAnimationFrame(()=>fitUpd(bar));
+}
+async function checkLive(){
+  if(swReg)swReg.update().catch(()=>{});
+  if(!CUR||!navigator.onLine)return;
+  try{
+    const res=await fetch("./index.html?_chk="+Date.now(),{cache:"no-store"});
+    if(!res.ok)return;
+    const html=await res.text();
+    const m=html.match(/<meta\s+name=["']tm-build["']\s+content=["']([^"']+)["']/i);
+    if(m&&m[1]&&m[1]!==CUR)showBanner();
+  }catch(_){}
+}
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(r=>{
+    swReg=r;
+    if(r.waiting)showBanner();
+    r.addEventListener("updatefound",()=>{
+      const nw=r.installing;if(!nw)return;
+      nw.addEventListener("statechange",()=>{
+        if(nw.state==="installed"&&navigator.serviceWorker.controller)showBanner();
+      });
+    });
+  }).catch(()=>{});
+}
+window.addEventListener("load",()=>{
+  renderBar(loadV());
+  setTimeout(upsertCurrent,700);
+  setTimeout(upsertCurrent,2200);
+  setTimeout(checkLive,1400);
+});
 setInterval(upsertCurrent,3500);
+window.addEventListener("online",checkLive);
+window.addEventListener("resize",()=>fitUpd(document.getElementById("tm-upd-bar")));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkLive();});
 })();
 </script>
 </body>
