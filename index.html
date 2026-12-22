@@ -279,8 +279,72 @@
 .md-curve-card{border-radius:16px!important;padding:12px 16px!important}
 .md-curve-card button,.md-curve-card a{border-radius:10px!important}
 </style>
+
+<style id="tm-splash-css">
+#tm-splash{position:fixed;inset:0;z-index:999999;background:radial-gradient(circle at 50% 44%,#141b26 0%,#0d1015 68%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;overflow:hidden;transition:opacity .65s ease,transform .65s ease;font-family:system-ui,-apple-system,sans-serif}
+#tm-splash.tm-out{opacity:0;transform:scale(1.03);pointer-events:none}
+.tm-glow{position:absolute;width:270px;height:270px;border-radius:50%;background:radial-gradient(circle,rgba(77,136,248,.30) 0%,rgba(22,185,85,.14) 50%,transparent 74%);filter:blur(26px);opacity:0;animation:tmGlow 3.6s ease forwards}
+.tm-scene{position:relative;width:128px;height:86px;perspective:920px}
+.tm-shadow{position:absolute;left:12px;right:12px;bottom:-26px;height:18px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.68) 0%,transparent 72%);filter:blur(5px);opacity:0;animation:tmShadowIn .95s ease forwards,tmShadowFloat 3.2s ease-in-out 1s infinite}
+.tm-env{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:tmEnvEnter .95s cubic-bezier(.22,1,.36,1) both,tmEnvFloat 3.2s ease-in-out .95s infinite}
+.tm-env-back{position:absolute;inset:0;background:linear-gradient(180deg,#1a3775,#254c9e);border-radius:4px;transform:translateZ(0px);box-shadow:0 18px 42px rgba(0,0,0,.45)}
+.tm-letter{position:absolute;left:11px;right:11px;bottom:9px;height:66px;background:linear-gradient(180deg,#ffffff 0%,#dceaff 100%);border-radius:7px;padding:12px 13px;box-sizing:border-box;transform:translateZ(4px) translateY(14px) scale(.92);opacity:0;box-shadow:0 8px 24px rgba(77,136,248,.38);animation:tmLetterUp .95s cubic-bezier(.22,1,.36,1) 1.70s forwards}
+.tm-letter span{display:block;height:5.5px;border-radius:4px;background:#c4d6f7;margin-bottom:7px}
+.tm-letter span:first-child{width:48%;background:#4d88f8}
+.tm-letter span:nth-child(2){width:84%}
+.tm-letter span:last-child{width:62%;margin-bottom:0}
+.tm-env-front{position:absolute;inset:0;transform:translateZ(7px);pointer-events:none}
+.tm-flap-wrap{position:absolute;top:0;left:0;width:128px;height:50px;transform-origin:50% 0%;transform-style:preserve-3d;transform:translateZ(8px) rotateX(0deg);animation:tmFlap3D .95s cubic-bezier(.42,0,.2,1) 1.00s forwards}
+.tm-flap-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.tm-flap-inner{transform:rotateX(180deg)}
+.tm-dot{position:absolute;top:-12px;right:-12px;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#34d973,#16b955 72%);transform:translateZ(18px) scale(0);box-shadow:0 0 22px rgba(22,185,85,.8);animation:tmDotPop .65s cubic-bezier(.34,1.56,.64,1) 2.40s forwards}
+.tm-dot::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid #22c55e;opacity:0;animation:tmPulse 1.25s ease-out 2.60s forwards}
+.tm-brand{position:relative;z-index:2;text-align:center;opacity:0;transform:translateY(14px);animation:tmTextUp .75s cubic-bezier(.22,1,.36,1) 2.65s forwards}
+.tm-brand h1{margin:0;font-size:25px;font-weight:800;letter-spacing:.45px;color:#f8fafc}
+.tm-brand p{margin:7px 0 0;font-size:12.5px;font-weight:500;letter-spacing:.35px;color:#94a3b8}
+.tm-brand p b{color:#22c55e;font-weight:600}
+@keyframes tmGlow{0%{opacity:0;transform:scale(.68)}45%{opacity:1;transform:scale(1.06)}100%{opacity:.9;transform:scale(1)}}
+@keyframes tmEnvEnter{0%{opacity:0;transform:translateY(24px) scale(.8) rotateX(26deg) rotateY(-22deg)}100%{opacity:1;transform:translateY(0) scale(1) rotateX(9deg) rotateY(5deg)}}
+@keyframes tmEnvFloat{0%,100%{transform:translateY(0) rotateX(9deg) rotateY(5deg)}50%{transform:translateY(-6px) rotateX(5deg) rotateY(-6deg)}}
+@keyframes tmShadowIn{from{opacity:0;transform:scale(.7)}to{opacity:.9;transform:scale(1)}}
+@keyframes tmShadowFloat{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(.88);opacity:.68}}
+@keyframes tmFlap3D{0%{transform:translateZ(8px) rotateX(0deg)}49%{transform:translateZ(8px) rotateX(-89deg)}50%{transform:translateZ(1px) rotateX(-90deg)}100%{transform:translateZ(1px) rotateX(-176deg)}}
+@keyframes tmLetterUp{0%{opacity:0;transform:translateZ(4px) translateY(14px) scale(.92)}25%{opacity:1}100%{opacity:1;transform:translateZ(4px) translateY(-32px) scale(1)}}
+@keyframes tmDotPop{0%{transform:translateZ(18px) scale(0)}100%{transform:translateZ(18px) scale(1)}}
+@keyframes tmPulse{0%{transform:scale(.95);opacity:.9}100%{transform:scale(2.35);opacity:0}}
+@keyframes tmTextUp{to{opacity:1;transform:translateY(0)}}
+</style>
 </head>
 <body>
+<!-- tm-splash-start -->
+<div id="tm-splash" aria-hidden="true">
+  <div class="tm-glow"></div>
+  <div class="tm-scene">
+    <div class="tm-shadow"></div>
+    <div class="tm-env">
+      <div class="tm-env-back"></div>
+      <div class="tm-letter"><span></span><span></span><span></span></div>
+      <svg class="tm-env-front" viewBox="0 0 128 86" width="128" height="86">
+        <polygon points="0,12 64,57 128,12 128,86 0,86" fill="#4d88f8"/>
+        <polyline points="0,12 64,57 128,12" fill="none" stroke="#0d1015" stroke-width="5.5" stroke-linejoin="round"/>
+      </svg>
+      <div class="tm-flap-wrap">
+        <svg class="tm-flap-face" viewBox="0 0 128 50" width="128" height="50">
+          <polygon points="0,0 128,0 64,47" fill="#4d88f8"/>
+        </svg>
+        <svg class="tm-flap-face tm-flap-inner" viewBox="0 0 128 50" width="128" height="50">
+          <polygon points="0,0 128,0 64,47" fill="#2c59b8"/>
+        </svg>
+      </div>
+      <div class="tm-dot"></div>
+    </div>
+  </div>
+  <div class="tm-brand">
+    <h1>TempMail</h1>
+    <p>Instant Private Inbox &bull; <b>Auto-OTP &amp; Zero Spam</b></p>
+  </div>
+</div>
+<!-- tm-splash-end -->
 <header class="appbar">
   <div class="appbar-inner">
     <div class="brand">
@@ -908,6 +972,14 @@ const sched=()=>{clearTimeout(tm);tm=setTimeout(scan,40);};
 document.readyState==="loading"?document.addEventListener("DOMContentLoaded",scan):scan();
 addEventListener("resize",sched);
 window.MutationObserver&&document.body&&new MutationObserver(sched).observe(document.body,{attributes:true,attributeFilter:["class","style","hidden"],childList:true,subtree:true,characterData:true});
+})();
+</script>
+
+<script id="tm-splash-js">
+(()=>{const s=document.getElementById("tm-splash");if(!s)return;
+const hide=()=>{if(s.dataset.done)return;s.dataset.done="1";s.classList.add("tm-out");setTimeout(()=>s.remove(),680);};
+setTimeout(hide,4050);
+setTimeout(()=>{if(document.getElementById("tm-splash"))hide();},4900);
 })();
 </script>
 </body>
