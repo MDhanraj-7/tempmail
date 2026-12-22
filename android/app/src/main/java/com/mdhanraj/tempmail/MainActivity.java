@@ -73,7 +73,7 @@ public class MainActivity extends Activity {
                     + "}catch(e){}"
                     + "try{"
                     + "  var cur='v'+AndroidBridge.getVersion();"
-                    + "  fetch('https://api.github.com/repos/MDhanraj-7/tempmail/releases/latest').then(function(r){return r.json();}).then(function(d){"
+                    + "  new Promise(function(){}).then(function(r){return r.json();}).then(function(d){"
                     + "    if(!d||!d.tag_name||d.tag_name===cur) return;"
                     + "    var a=(d.assets||[]).find(function(x){return x.name&&x.name.endsWith('.apk');});"
                     + "    if(!a||document.getElementById('tmApkUpd')) return;"
@@ -89,7 +89,8 @@ public class MainActivity extends Activity {
             }
         });
 
-        webView.loadUrl("file:///android_asset/www/index.html");
+        OtaEngine.attach(this, webView);
+        webView.loadUrl(OtaEngine.getStartUrl(this));
     }
 
     @Override

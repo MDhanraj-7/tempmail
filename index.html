@@ -315,31 +315,25 @@
 @keyframes tmTextUp{to{opacity:1;transform:translateY(0)}}
 </style>
 
-<meta name="tm-build" content="1797959319">
+<meta name="tm-build" content="1797959801">
 <style id="tm-pro-css">
 .tm-hero-hdr{position:sticky!important;top:0!important;z-index:9992!important;padding:calc(16px + env(safe-area-inset-top)) 18px 16px!important;min-height:68px!important;box-sizing:border-box!important;background:linear-gradient(180deg,rgba(20,29,46,.98),rgba(13,18,29,.95))!important;backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important;border-bottom:1px solid rgba(77,136,248,.22)!important;box-shadow:0 6px 22px rgba(0,0,0,.32)!important;display:flex!important;align-items:center!important;justify-content:space-between!important}
 .tm-hero-hdr h1,.tm-hero-hdr .brand,.tm-hero-hdr .title,.tm-hero-hdr .logo{font-size:23px!important;font-weight:800!important;letter-spacing:-.2px!important;display:inline-flex!important;align-items:center!important;gap:11px!important;color:#f8fafc!important}
-.tm-hero-hdr svg,.tm-hero-hdr img{width:30px!important;height:30px!important;filter:drop-shadow(0 0 10px rgba(77,136,248,.5))!important;transition:transform .2s ease!important}
+.tm-hero-hdr svg,.tm-hero-hdr img{width:30px!important;height:30px!important;filter:drop-shadow(0 0 10px rgba(77,136,248,.5))!important}
 .tm-hero-hdr .tm-live-pill{padding:6px 13px!important;font-size:13px!important;font-weight:700!important;border-radius:999px!important;background:rgba(22,185,85,.12)!important;border:1px solid rgba(22,185,85,.42)!important;box-shadow:0 0 14px rgba(22,185,85,.18)!important}
 .tm-hero-hdr .tm-live-dot{animation:tmLivePulse 1.8s ease-in-out infinite!important;box-shadow:0 0 10px #22c55e!important}
 @keyframes tmLivePulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.28);opacity:.65}}
-
 #tm-multi-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(13,17,24,.94);backdrop-filter:blur(12px);border-bottom:1px solid rgba(148,163,184,.14);overflow-x:auto;scrollbar-width:none;position:relative;z-index:9989}
 #tm-multi-bar::-webkit-scrollbar{display:none}
 .tm-chip{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:#161e2e;border:1px solid rgba(148,163,184,.22);color:#cbd5e1;font-size:12.5px;font-weight:600;white-space:nowrap;cursor:pointer;flex-shrink:0;transition:transform .14s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease}
 .tm-chip:active{transform:scale(.94)}
 .tm-chip.active{background:linear-gradient(135deg,rgba(77,136,248,.28),rgba(56,189,248,.16));border-color:#4d88f8;color:#fff;box-shadow:0 0 14px rgba(77,136,248,.28)}
 .tm-chip .tm-gdot{width:7px;height:7px;border-radius:50%;background:#16b955;box-shadow:0 0 6px rgba(22,185,85,.7);flex-shrink:0}
-.tm-chip .tm-del{border:0;background:transparent;color:#94a3b8;font-size:15px;line-height:1;padding:0 0 0 3px;cursor:pointer;transition:color .15s ease,transform .15s ease}
-.tm-chip .tm-del:active{color:#f87171;transform:scale(1.2)}
-.tm-add-btn{padding:6px 13px;border-radius:999px;border:1px dashed #22c55e;background:rgba(22,185,85,.12);color:#4ade80;font-size:12.5px;font-weight:700;white-space:nowrap;cursor:pointer;flex-shrink:0;transition:transform .14s ease,background .18s ease}
-.tm-add-btn:active{transform:scale(.94);background:rgba(22,185,85,.24)}
-
-button,a[role="button"],.btn{transition:transform .14s cubic-bezier(.22,1,.36,1),box-shadow .18s ease,border-color .18s ease,background .18s ease!important}
+.tm-chip .tm-del{border:0;background:transparent;color:#94a3b8;font-size:15px;line-height:1;padding:0 0 0 3px;cursor:pointer}
+.tm-add-btn{padding:6px 13px;border-radius:999px;border:1px dashed #22c55e;background:rgba(22,185,85,.12);color:#4ade80;font-size:12.5px;font-weight:700;white-space:nowrap;cursor:pointer;flex-shrink:0;transition:transform .14s ease}
+.tm-add-btn:active{transform:scale(.94)}
+button,a[role="button"],.btn{transition:transform .14s cubic-bezier(.22,1,.36,1),box-shadow .18s ease,border-color .18s ease!important}
 button:active,a[role="button"]:active,.btn:active{transform:scale(.95)!important}
-.card,[class*="card"]{transition:border-color .2s ease,box-shadow .2s ease!important}
-.card:focus-within,[class*="card"]:focus-within{border-color:rgba(77,136,248,.45)!important;box-shadow:0 8px 28px rgba(77,136,248,.12)!important}
-
 #tm-upd-bar,#tm-upd-toast{position:fixed!important;left:50%!important;transform:translateX(-50%)!important;z-index:99999!important;box-sizing:border-box!important;background:rgba(13,21,34,.96)!important;backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important;border:1px solid rgba(77,136,248,.48)!important;box-shadow:0 10px 28px rgba(0,0,0,.5)!important;color:#f1f5f9!important;font-family:inherit!important}
 #tm-upd-bar{width:min(calc(100vw - 24px),400px)!important;display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:8px 10px!important;transition:border-radius .18s ease,padding .18s ease!important}
 #tm-upd-bar.tm-row{border-radius:999px!important;padding:6px 8px 6px 14px!important}
@@ -1015,7 +1009,7 @@ window.MutationObserver&&document.body&&new MutationObserver(sched).observe(docu
 </script>
 
 <script id="tm-splash-js">
-(()=>{const s=document.getElementById("tm-splash");if(!s)return;if(sessionStorage.getItem("__tm_skip_splash")){sessionStorage.removeItem("__tm_skip_splash");s.remove();return;}if(sessionStorage.getItem("__tm_skip_splash")){sessionStorage.removeItem("__tm_skip_splash");s.remove();return;}
+(()=>{const s=document.getElementById("tm-splash");if(!s)return;const _ju=window.TempMailOTA&&window.TempMailOTA.consumeJustUpdated&&window.TempMailOTA.consumeJustUpdated();if(_ju)window.__tmJustUpdated=true;if(_ju||sessionStorage.getItem("__tm_skip_splash")){sessionStorage.removeItem("__tm_skip_splash");s.remove();return;}if(sessionStorage.getItem("__tm_skip_splash")){sessionStorage.removeItem("__tm_skip_splash");s.remove();return;}
 const hide=()=>{if(s.dataset.done)return;s.dataset.done="1";s.classList.add("tm-out");setTimeout(()=>s.remove(),680);};
 setTimeout(hide,4050);
 setTimeout(()=>{if(document.getElementById("tm-splash"))hide();},4900);
@@ -1025,8 +1019,7 @@ setTimeout(()=>{if(document.getElementById("tm-splash"))hide();},4900);
 <script id="tm-pro-js">
 (()=>{if(window.__tmProReady)return;window.__tmProReady=1;
 const VK="__tm_vault_v1",RE=/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
-const curMeta=document.querySelector('meta[name="tm-build"]');
-const CUR=curMeta?curMeta.content:"";
+const CUR=(document.querySelector('meta[name="tm-build"]')||{}).content||"";
 let swReg=null,restarting=false,dismissed=false;
 
 const rawClear=Storage.prototype.clear;
@@ -1056,7 +1049,6 @@ function enhanceHeader(){
   });
   return h;
 }
-
 function detectEmail(){
   for(let i=0;i<localStorage.length;i++){
     const k=localStorage.key(i);if(!k||k===VK)continue;
@@ -1090,11 +1082,8 @@ function renderBar(v){
   const hdr=enhanceHeader();
   let bar=document.getElementById("tm-multi-bar");
   if(!bar){bar=document.createElement("div");bar.id="tm-multi-bar";}
-  if(hdr&&bar.previousElementSibling!==hdr){
-    hdr.insertAdjacentElement("afterend",bar);
-  }else if(!hdr&&!bar.parentElement){
-    document.body.prepend(bar);
-  }
+  if(hdr&&bar.previousElementSibling!==hdr)hdr.insertAdjacentElement("afterend",bar);
+  else if(!hdr&&!bar.parentElement)document.body.prepend(bar);
   bar.innerHTML="";
   v.list.forEach(item=>{
     const c=document.createElement("div");
@@ -1123,22 +1112,16 @@ function renderBar(v){
   add.onclick=()=>{upsertCurrent();const nv=loadV();nv.active="";switchSnap(null,nv);};
   bar.appendChild(add);
 }
-
 function topGap(){
   const mb=document.getElementById("tm-multi-bar");
   const hd=document.querySelector(".tm-hero-hdr,header,.header,.topbar");
   const b=Math.max(mb?mb.getBoundingClientRect().bottom:0,hd?hd.getBoundingClientRect().bottom:0,68);
-  return Math.max(76,Math.min(160,Math.round(b+8)));
+  return Math.max(76,Math.min(165,Math.round(b+8)));
 }
 function showToast(msg){
-  const t=document.createElement("div");t.id="tm-upd-toast";t.textContent=msg;t.style.top=topGap()+"px";
-  document.body.appendChild(t);setTimeout(()=>t.remove(),2300);
-}
-const u0=new URL(location.href);
-if(u0.searchParams.has("_upd")){
-  u0.searchParams.delete("_upd");
-  history.replaceState(history.state,"",u0.pathname+u0.search+u0.hash);
-  window.addEventListener("load",()=>showToast("App Updated ✓"));
+  const old=document.getElementById("tm-upd-toast");if(old)old.remove();
+  const t=document.createElement("div");t.id="tm-upd-toast";t.textContent=msg||"App Updated ✓";t.style.top=topGap()+"px";
+  document.body.appendChild(t);setTimeout(()=>t.remove(),2500);
 }
 function fitUpd(bar){
   if(!bar)return;
@@ -1158,20 +1141,18 @@ function restartNow(){
 async function applyUpdate(btn){
   if(restarting)return;
   upsertCurrent();
-  if(btn){btn.disabled=true;btn.textContent="Restarting…";}
-  if("serviceWorker" in navigator){
-    navigator.serviceWorker.addEventListener("controllerchange",restartNow,{once:true});
+  if(btn){btn.disabled=true;btn.textContent="Updating…";}
+  if(window.TempMailOTA&&window.TempMailOTA.applyOta){
+    restarting=true;
+    sessionStorage.setItem("__tm_skip_splash","1");
+    window.TempMailOTA.applyOta();
+    return;
   }
+  if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("controllerchange",restartNow,{once:true});
   try{
-    if("caches" in window){
-      const ks=await caches.keys();
-      await Promise.all(ks.map(k=>caches.delete(k)));
-    }
+    if("caches" in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}
     const r=swReg||("serviceWorker" in navigator?await navigator.serviceWorker.getRegistration():null);
-    if(r){
-      await r.update().catch(()=>{});
-      if(r.waiting){r.waiting.postMessage({type:"SKIP_WAITING"});r.waiting.postMessage("SKIP_WAITING");}
-    }
+    if(r){await r.update().catch(()=>{});if(r.waiting){r.waiting.postMessage({type:"SKIP_WAITING"});r.waiting.postMessage("SKIP_WAITING");}}
   }catch(_){}
   setTimeout(restartNow,900);
 }
@@ -1186,9 +1167,16 @@ function showBanner(){
   document.body.appendChild(bar);
   requestAnimationFrame(()=>fitUpd(bar));
 }
+window.__tmOtaReady=showBanner;
+window.__tmOtaToast=(m)=>{restarting=false;const b=document.getElementById("tm-upd-bar");if(b){const g=b.querySelector(".tm-go");if(g){g.disabled=false;g.textContent="Update Now";}}showToast(m);};
+
 async function checkLive(){
+  if(window.TempMailOTA&&window.TempMailOTA.checkLive){
+    window.TempMailOTA.checkLive(CUR);
+    return;
+  }
   if(swReg)swReg.update().catch(()=>{});
-  if(!CUR||!navigator.onLine)return;
+  if(!CUR||!navigator.onLine||location.protocol==="file:")return;
   try{
     const res=await fetch("./index.html?_chk="+Date.now(),{cache:"no-store"});
     if(!res.ok)return;
@@ -1197,23 +1185,24 @@ async function checkLive(){
     if(m&&m[1]&&m[1]!==CUR)showBanner();
   }catch(_){}
 }
-if("serviceWorker" in navigator){
+const u0=new URL(location.href);
+if(u0.searchParams.has("_upd")){
+  u0.searchParams.delete("_upd");
+  history.replaceState(history.state,"",u0.pathname+u0.search+u0.hash);
+  window.__tmJustUpdated=true;
+}
+if("serviceWorker" in navigator&&location.protocol!=="file:"){
   navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(r=>{
-    swReg=r;
-    if(r.waiting)showBanner();
-    r.addEventListener("updatefound",()=>{
-      const nw=r.installing;if(!nw)return;
-      nw.addEventListener("statechange",()=>{
-        if(nw.state==="installed"&&navigator.serviceWorker.controller)showBanner();
-      });
-    });
+    swReg=r;if(r.waiting)showBanner();
+    r.addEventListener("updatefound",()=>{const nw=r.installing;if(nw)nw.addEventListener("statechange",()=>{if(nw.state==="installed"&&navigator.serviceWorker.controller)showBanner();});});
   }).catch(()=>{});
 }
 window.addEventListener("load",()=>{
   renderBar(loadV());
+  if(window.__tmJustUpdated){window.__tmJustUpdated=false;showToast("App Updated ✓");}
   setTimeout(upsertCurrent,700);
   setTimeout(upsertCurrent,2200);
-  setTimeout(checkLive,1400);
+  setTimeout(checkLive,1100);
 });
 setInterval(upsertCurrent,3500);
 window.addEventListener("online",checkLive);

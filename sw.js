@@ -1,4 +1,4 @@
-// tm-sw-ts: 1797959319
+// tm-sw-ts: 1797959801
 /* tm-sw-upd-hook */
 self.addEventListener("message", (e) => {
   if (e.data === "SKIP_WAITING" || (e.data && e.data.type === "SKIP_WAITING")) {
@@ -17,7 +17,7 @@ self.addEventListener("fetch", (e) => {
 /* /tm-sw-upd-hook */
 // curve-ui-ts: 1797828305
 // swipe-back-ts: 1797827965
-const CACHE_NAME = "tempmail-pwa-v12";
+const CACHE_NAME = "tempmail-pwa-v13";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
