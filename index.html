@@ -315,7 +315,7 @@
 @keyframes tmTextUp{to{opacity:1;transform:translateY(0)}}
 </style>
 
-<meta name="tm-build" content="1798293804">
+<meta name="tm-build" content="1798296903">
 
 <style id="tm-pro-css">
 .tm-hero-hdr{position:sticky!important;top:0!important;z-index:9992!important;width:100%!important;max-width:none!important;margin:0!important;padding:calc(clamp(10px,2.8vw,15px) + env(safe-area-inset-top)) clamp(14px,4.5vw,22px) clamp(10px,2.8vw,15px)!important;min-height:clamp(56px,14vw,66px)!important;box-sizing:border-box!important;background:linear-gradient(180deg,rgba(20,29,46,.98),rgba(13,18,29,.95))!important;backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important;border-bottom:1px solid rgba(77,136,248,.22)!important;box-shadow:0 6px 22px rgba(0,0,0,.32)!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:clamp(8px,3vw,16px)!important}
@@ -406,6 +406,13 @@ body{display:flex!important;flex-direction:column!important}
 .tm-v-acts button{flex:1;padding:9px 10px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid rgba(148,163,184,.25);background:#131f33;color:#e2e8f0}
 .tm-v-acts .tm-v-lock{border-color:rgba(248,113,113,.35);background:rgba(127,29,29,.28);color:#fecaca}
 @keyframes tmVFade{from{opacity:0}to{opacity:1}}
+</style>
+
+<style id="tm-ft-align-css">
+.tm-ft-stamp-wrap{display:none!important}
+#tm-footer .tm-ft-copy{display:flex!important;align-items:center!important;justify-content:center!important;flex-wrap:wrap!important;gap:4px!important;margin-top:2px!important;font-size:11px!important;color:#64748b!important;letter-spacing:.2px!important;line-height:1.5!important}
+#tm-crafted-stamp{display:inline-block!important;font-size:11px!important;font-weight:600!important;letter-spacing:.25px!important;color:#94a3b8!important;padding:2px 3px!important;border-radius:5px!important;user-select:none!important;-webkit-user-select:none!important;-webkit-touch-callout:none!important;touch-action:manipulation!important;cursor:default!important;transition:color .15s ease!important}
+#tm-crafted-stamp:active{color:#e2e8f0!important}
 </style>
 </head>
 <body>
@@ -1606,16 +1613,14 @@ function openVault(){
 function bindStamp(){
   const ft=document.getElementById("tm-footer");
   if(!ft)return;
-  let st=document.getElementById("tm-crafted-stamp");
+  ft.querySelectorAll(".tm-ft-stamp-wrap").forEach(el=>el.remove());
+  let cp=ft.querySelector(".tm-ft-copy");
+  if(!cp){cp=document.createElement("div");cp.className="tm-ft-copy";ft.appendChild(cp);}
+  let st=cp.querySelector("#tm-crafted-stamp");
   if(!st){
-    const w=document.createElement("div");
-    w.className="tm-ft-stamp-wrap";
-    st=document.createElement("span");
-    st.id="tm-crafted-stamp";
-    st.textContent="Crafted by M.D.";
-    w.appendChild(st);
-    const cp=ft.querySelector(".tm-ft-copy");
-    if(cp)ft.insertBefore(w,cp);else ft.appendChild(w);
+    const yr=new Date().getFullYear();
+    cp.innerHTML='&copy; '+yr+' &middot; <span id="tm-crafted-stamp">Crafted by M.D.</span> &middot; Powered via GrabMail';
+    st=cp.querySelector("#tm-crafted-stamp");
   }
   if(st.textContent!=="Crafted by M.D.")st.textContent="Crafted by M.D.";
   if(st.dataset.tmBound)return;
