@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0f1115" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+<link rel="apple-touch-icon" href="./icon-192.png" />
+<title>TempMail</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --card: #171a21;
+    --card-2: #1f2430;
+    --border: #2a3140;
+    --text: #e8ecf4;
+    --muted: #9aa5b8;
+    --accent: #4f8cff;
+    --accent-2: #22c55e;
+    --danger: #ef4444;
+    --warn: #f59e0b;
+    --radius: 14px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    overscroll-behavior-y: contain;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    user-select: none;
+  }
+  .appbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(15, 17, 21, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: calc(12px + env(safe-area-inset-top)) 14px 12px;
+  }
+  .appbar-inner {
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; }
+  .brand img { width: 26px; height: 26px; border-radius: 7px; }
+  .brand h1 { font-size: 1.08rem; margin: 0; letter-spacing: -0.01em; }
+  .header-right { display: flex; align-items: center; gap: 8px; }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.76rem;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .dot.ok { background: var(--accent-2); }
+  .dot.busy { background: var(--accent); }
+  .dot.warn { background: var(--warn); }
+  .dot.err { background: var(--danger); }
+
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 14px 14px calc(36px + env(safe-area-inset-bottom));
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .addr-row { display: flex; gap: 8px; align-items: stretch; }
+  .addr-box {
+    flex: 1;
+    font-family: var(--mono);
+    font-size: 0.92rem;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 11px 12px;
+    overflow-x: auto;
+    white-space: nowrap;
+    user-select: text;
+  }
+  button {
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--card-2);
+    color: var(--text);
+    padding: 9px 13px;
+    border-radius: 10px;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 0.08s ease;
+  }
+  button:active { transform: scale(0.96); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.good { background: var(--accent-2); border-color: var(--accent-2); color: #06210f; }
+  button.danger { color: #fca5a5; border-color: #4b2323; background: #231416; }
+  button.install-btn { display: none; padding: 5px 11px; font-size: 0.78rem; }
+  button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+  .toggle-lbl {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .custom-row {
+    display: none;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .custom-row.open { display: flex; }
+  input[type="text"], select {
+    background: var(--card-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 10px;
+    font-size: 0.86rem;
+    flex: 1;
+    min-width: 120px;
+    user-select: text;
+  }
+  .alias-box {
+    display: none;
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 10px;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    word-break: break-all;
+    white-space: pre-line;
+    user-select: text;
+  }
+  .alias-box.open { display: block; }
+
+  .otp-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: rgba(34, 197, 94, 0.12);
+    border: 1px solid rgba(34, 197, 94, 0.45);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+  .otp-banner.show { display: flex; }
+  .otp-label { font-size: 0.74rem; color: #86efac; text-transform: uppercase; letter-spacing: 0.05em; }
+  .otp-code {
+    font-family: var(--mono);
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: #fff;
+    user-select: text;
+  }
+
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .empty { text-align: center; color: var(--muted); padding: 28px 10px; font-size: 0.9rem; }
+  .msg-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 12px;
+    margin-bottom: 8px;
+    color: var(--text);
+    font-weight: 400;
+  }
+  .msg-item:last-child { margin-bottom: 0; }
+  .msg-top { display: flex; justify-content: space-between; gap: 8px; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+  .msg-subj { font-weight: 600; font-size: 0.93rem; }
+
+  .viewer { display: none; }
+  .viewer.open { display: block; }
+  .viewer-meta {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    word-break: break-word;
+    white-space: pre-line;
+    user-select: text;
+  }
+  .viewer-body {
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 0.9rem;
+    background: var(--card-2);
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    min-height: 80px;
+    user-select: text;
+  }
+  iframe.html-frame {
+    width: 100%;
+    min-height: 320px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+    display: none;
+  }
+  .notice { font-size: 0.8rem; color: var(--warn); margin-top: 8px; min-height: 1.1em; }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 16px);
+    background: #232936;
+    color: #fff;
+    border: 1px solid var(--border);
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 500;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 50;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  footer { text-align: center; font-size: 0.76rem; color: var(--muted); margin-top: 18px; }
+  footer a { color: var(--accent); text-decoration: none; }
+</style>
+
+<style id="md-update-curve-css">
+.md-curve-pill,.md-curve-card{box-sizing:border-box!important;max-width:min(calc(100vw - 24px),440px)!important;line-height:1.38!important;text-wrap:balance;word-break:break-word;transition:border-radius .18s ease,padding .18s ease}
+.md-curve-pill{border-radius:999px!important;padding:9px 16px!important}
+.md-curve-pill button,.md-curve-pill a{border-radius:999px!important}
+.md-curve-card{border-radius:16px!important;padding:12px 16px!important}
+.md-curve-card button,.md-curve-card a{border-radius:10px!important}
+</style>
+
+<style id="tm-splash-css">
+#tm-splash{position:fixed;inset:0;z-index:999999;background:radial-gradient(circle at 50% 44%,#141b26 0%,#0d1015 68%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;overflow:hidden;transition:opacity .65s ease,transform .65s ease;font-family:system-ui,-apple-system,sans-serif}
+#tm-splash.tm-out{opacity:0;transform:scale(1.03);pointer-events:none}
+.tm-glow{position:absolute;width:270px;height:270px;border-radius:50%;background:radial-gradient(circle,rgba(77,136,248,.30) 0%,rgba(22,185,85,.14) 50%,transparent 74%);filter:blur(26px);opacity:0;animation:tmGlow 3.6s ease forwards}
+.tm-scene{position:relative;width:128px;height:86px;perspective:920px}
+.tm-shadow{position:absolute;left:12px;right:12px;bottom:-26px;height:18px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.68) 0%,transparent 72%);filter:blur(5px);opacity:0;animation:tmShadowIn .95s ease forwards,tmShadowFloat 3.2s ease-in-out 1s infinite}
+.tm-env{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:tmEnvEnter .95s cubic-bezier(.22,1,.36,1) both,tmEnvFloat 3.2s ease-in-out .95s infinite}
+.tm-env-back{position:absolute;inset:0;background:linear-gradient(180deg,#1a3775,#254c9e);border-radius:4px;transform:translateZ(0px);box-shadow:0 18px 42px rgba(0,0,0,.45)}
+.tm-letter{position:absolute;left:11px;right:11px;bottom:9px;height:66px;background:linear-gradient(180deg,#ffffff 0%,#dceaff 100%);border-radius:7px;padding:12px 13px;box-sizing:border-box;transform:translateZ(4px) translateY(14px) scale(.92);opacity:0;box-shadow:0 8px 24px rgba(77,136,248,.38);animation:tmLetterUp .95s cubic-bezier(.22,1,.36,1) 1.70s forwards}
+.tm-letter span{display:block;height:5.5px;border-radius:4px;background:#c4d6f7;margin-bottom:7px}
+.tm-letter span:first-child{width:48%;background:#4d88f8}
+.tm-letter span:nth-child(2){width:84%}
+.tm-letter span:last-child{width:62%;margin-bottom:0}
+.tm-env-front{position:absolute;inset:0;transform:translateZ(7px);pointer-events:none}
+.tm-flap-wrap{position:absolute;top:0;left:0;width:128px;height:50px;transform-origin:50% 0%;transform-style:preserve-3d;transform:translateZ(8px) rotateX(0deg);animation:tmFlap3D .95s cubic-bezier(.42,0,.2,1) 1.00s forwards}
+.tm-flap-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.tm-flap-inner{transform:rotateX(180deg)}
+.tm-dot{position:absolute;top:-12px;right:-12px;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#34d973,#16b955 72%);transform:translateZ(18px) scale(0);box-shadow:0 0 22px rgba(22,185,85,.8);animation:tmDotPop .65s cubic-bezier(.34,1.56,.64,1) 2.40s forwards}
+.tm-dot::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid #22c55e;opacity:0;animation:tmPulse 1.25s ease-out 2.60s forwards}
+.tm-brand{position:relative;z-index:2;text-align:center;opacity:0;transform:translateY(14px);animation:tmTextUp .75s cubic-bezier(.22,1,.36,1) 2.65s forwards}
+.tm-brand h1{margin:0;font-size:25px;font-weight:800;letter-spacing:.45px;color:#f8fafc}
+.tm-brand p{margin:7px 0 0;font-size:12.5px;font-weight:500;letter-spacing:.35px;color:#94a3b8}
+.tm-brand p b{color:#22c55e;font-weight:600}
+@keyframes tmGlow{0%{opacity:0;transform:scale(.68)}45%{opacity:1;transform:scale(1.06)}100%{opacity:.9;transform:scale(1)}}
+@keyframes tmEnvEnter{0%{opacity:0;transform:translateY(24px) scale(.8) rotateX(26deg) rotateY(-22deg)}100%{opacity:1;transform:translateY(0) scale(1) rotateX(9deg) rotateY(5deg)}}
+@keyframes tmEnvFloat{0%,100%{transform:translateY(0) rotateX(9deg) rotateY(5deg)}50%{transform:translateY(-6px) rotateX(5deg) rotateY(-6deg)}}
+@keyframes tmShadowIn{from{opacity:0;transform:scale(.7)}to{opacity:.9;transform:scale(1)}}
+@keyframes tmShadowFloat{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(.88);opacity:.68}}
+@keyframes tmFlap3D{0%{transform:translateZ(8px) rotateX(0deg)}49%{transform:translateZ(8px) rotateX(-89deg)}50%{transform:translateZ(1px) rotateX(-90deg)}100%{transform:translateZ(1px) rotateX(-176deg)}}
+@keyframes tmLetterUp{0%{opacity:0;transform:translateZ(4px) translateY(14px) scale(.92)}25%{opacity:1}100%{opacity:1;transform:translateZ(4px) translateY(-32px) scale(1)}}
+@keyframes tmDotPop{0%{transform:translateZ(18px) scale(0)}100%{transform:translateZ(18px) scale(1)}}
+@keyframes tmPulse{0%{transform:scale(.95);opacity:.9}100%{transform:scale(2.35);opacity:0}}
+@keyframes tmTextUp{to{opacity:1;transform:translateY(0)}}
+</style>
+
+<meta name="tm-build" content="1798291454">
+
+<style id="tm-pro-css">
+.tm-hero-hdr{position:sticky!important;top:0!important;z-index:9992!important;width:100%!important;max-width:none!important;margin:0!important;padding:calc(clamp(10px,2.8vw,15px) + env(safe-area-inset-top)) clamp(14px,4.5vw,22px) clamp(10px,2.8vw,15px)!important;min-height:clamp(56px,14vw,66px)!important;box-sizing:border-box!important;background:linear-gradient(180deg,rgba(20,29,46,.98),rgba(13,18,29,.95))!important;backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important;border-bottom:1px solid rgba(77,136,248,.22)!important;box-shadow:0 6px 22px rgba(0,0,0,.32)!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:clamp(8px,3vw,16px)!important}
+.tm-hero-hdr .tm-hdr-inner{width:100%!important;max-width:680px!important;margin:0 auto!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:clamp(8px,3vw,16px)!important}
+.tm-hero-hdr h1,.tm-hero-hdr .brand,.tm-hero-hdr .title,.tm-hero-hdr .logo{margin:0!important;font-size:clamp(19px,5.4vw,23px)!important;font-weight:800!important;letter-spacing:-.2px!important;display:inline-flex!important;align-items:center!important;gap:clamp(8px,2.4vw,11px)!important;color:#f8fafc!important;white-space:nowrap!important;min-width:0!important}
+.tm-hero-hdr svg,.tm-hero-hdr img{width:clamp(24px,6.8vw,30px)!important;height:clamp(24px,6.8vw,30px)!important;flex-shrink:0!important;filter:drop-shadow(0 0 10px rgba(77,136,248,.48))!important}
+.tm-hero-hdr .tm-live-pill{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;padding:clamp(4px,1.4vw,6px) clamp(10px,3vw,14px)!important;font-size:clamp(11.5px,3.2vw,13px)!important;font-weight:700!important;line-height:1!important;color:#86efac!important;border-radius:999px!important;background:rgba(22,185,85,.13)!important;border:1px solid rgba(22,185,85,.45)!important;box-shadow:0 0 14px rgba(22,185,85,.18)!important;white-space:nowrap!important;flex-shrink:0!important;margin:0!important}
+.tm-hero-hdr .tm-live-pill .tm-live-lbl{border:0!important;background:transparent!important;padding:0!important;margin:0!important;box-shadow:none!important;font-size:inherit!important;color:inherit!important}
+.tm-hero-hdr .tm-live-dot{width:8px!important;height:8px!important;border-radius:50%!important;background:#22c55e!important;border:0!important;padding:0!important;margin:0!important;flex-shrink:0!important;animation:tmLivePulse 1.8s ease-in-out infinite!important;box-shadow:0 0 10px #22c55e!important}
+@keyframes tmLivePulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.26);opacity:.65}}
+
+#tm-multi-bar{display:flex;align-items:center;gap:8px;padding:9px clamp(12px,3.5vw,16px);background:rgba(13,17,24,.94);backdrop-filter:blur(12px);border-bottom:1px solid rgba(148,163,184,.14);overflow-x:auto;scrollbar-width:none;position:relative;z-index:9989}
+#tm-multi-bar::-webkit-scrollbar{display:none}
+.tm-chip{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:#161e2e;border:1px solid rgba(148,163,184,.22);color:#cbd5e1;font-size:12.5px;font-weight:600;white-space:nowrap;cursor:pointer;flex-shrink:0;transition:transform .14s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease}
+.tm-chip:active{transform:scale(.94)}
+.tm-chip.active{background:linear-gradient(135deg,rgba(77,136,248,.28),rgba(56,189,248,.16));border-color:#4d88f8;color:#fff;box-shadow:0 0 14px rgba(77,136,248,.28)}
+.tm-chip .tm-gdot{width:7px;height:7px;border-radius:50%;background:#16b955;box-shadow:0 0 6px rgba(22,185,85,.7);flex-shrink:0}
+.tm-chip .tm-del{border:0;background:transparent;color:#94a3b8;font-size:15px;line-height:1;padding:0 0 0 3px;cursor:pointer}
+.tm-add-btn{padding:6px 13px;border-radius:999px;border:1px dashed #22c55e;background:rgba(22,185,85,.12);color:#4ade80;font-size:12.5px;font-weight:700;white-space:nowrap;cursor:pointer;flex-shrink:0;transition:transform .14s ease}
+.tm-add-btn:active{transform:scale(.94)}
+button,a[role="button"],.btn{transition:transform .14s cubic-bezier(.22,1,.36,1),box-shadow .18s ease,border-color .18s ease!important}
+button:active,a[role="button"]:active,.btn:active{transform:scale(.95)!important}
+
+#tm-upd-bar,#tm-upd-toast{position:fixed!important;left:50%!important;transform:translateX(-50%)!important;z-index:99999!important;box-sizing:border-box!important;background:rgba(13,21,34,.96)!important;backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important;border:1px solid rgba(77,136,248,.48)!important;box-shadow:0 10px 28px rgba(0,0,0,.5)!important;color:#f1f5f9!important;font-family:inherit!important}
+#tm-upd-bar{width:min(calc(100vw - 24px),400px)!important;display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:8px 10px!important;transition:border-radius .18s ease,padding .18s ease!important}
+#tm-upd-bar.tm-row{border-radius:999px!important;padding:6px 8px 6px 14px!important}
+#tm-upd-bar.tm-stack{border-radius:16px!important;padding:10px 14px!important}
+#tm-upd-bar .tm-txt{flex:1 1 auto!important;min-width:max-content!important;white-space:nowrap!important;font-size:13px!important;font-weight:600!important}
+#tm-upd-bar .tm-acts{display:inline-flex!important;align-items:center!important;gap:6px!important;margin-left:auto!important;flex-shrink:0!important}
+#tm-upd-bar.tm-stack .tm-acts{width:100%!important;justify-content:flex-end!important;margin-left:0!important}
+#tm-upd-bar .tm-go{background:#4d88f8!important;color:#fff!important;border:0!important;white-space:nowrap!important;padding:6px 13px!important;font-size:12.5px!important;font-weight:700!important;border-radius:999px!important;cursor:pointer!important}
+#tm-upd-bar.tm-stack .tm-go{border-radius:10px!important}
+#tm-upd-bar .tm-go:disabled{opacity:.7!important}
+#tm-upd-bar .tm-x{width:26px!important;height:26px!important;border:0!important;background:transparent!important;color:#94a3b8!important;font-size:16px!important;border-radius:999px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;cursor:pointer!important;padding:0!important}
+#tm-upd-toast{border-radius:999px!important;padding:7px 15px!important;font-size:12.5px!important;font-weight:600!important;white-space:nowrap!important;border-color:rgba(22,185,85,.55)!important;color:#86efac!important}
+</style>
+
+<style id="tm-finish-css">
+html,body{min-height:100dvh!important}
+body{display:flex!important;flex-direction:column!important}
+#tm-footer{margin:auto auto 0!important;padding:18px 14px calc(18px + env(safe-area-inset-bottom))!important;max-width:520px;width:calc(100% - 28px);box-sizing:border-box;text-align:center;border-top:1px solid rgba(148,163,184,.14);color:#94a3b8;font-family:inherit;flex-shrink:0}
+.tm-ft-brand{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:#e2e8f0;letter-spacing:.2px}
+.tm-ft-dot{width:7px;height:7px;border-radius:50%;background:#16b955;box-shadow:0 0 8px rgba(22,185,85,.8)}
+.tm-ft-sub{margin:5px 0 12px;font-size:11.5px;color:#64748b;line-height:1.4}
+.tm-ft-links{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tm-ft-btn{border:1px solid rgba(77,136,248,.28);background:rgba(22,30,46,.88);color:#cbd5e1;font-size:11.5px;font-weight:600;padding:5px 12px;border-radius:999px;cursor:pointer}
+.tm-ft-btn:active{transform:scale(.94);border-color:#4d88f8;color:#fff}
+.tm-ft-copy{font-size:11px;color:#475569;letter-spacing:.2px}
+#tm-modal-bg{position:fixed;inset:0;z-index:999998;background:rgba(5,9,16,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:flex-end;justify-content:center;padding:14px;box-sizing:border-box}
+#tm-modal-bg.open{display:flex;animation:tmFadeIn .18s ease}
+#tm-modal-card{width:100%;max-width:440px;max-height:78vh;display:flex;flex-direction:column;background:linear-gradient(180deg,#131c2e,#0d1320);border:1px solid rgba(77,136,248,.34);border-radius:20px;box-shadow:0 18px 48px rgba(0,0,0,.65);overflow:hidden;animation:tmSlideUp .22s cubic-bezier(.22,1,.36,1)}
+.tm-m-hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid rgba(148,163,184,.14)}
+.tm-m-hdr h3{margin:0;font-size:15.5px;font-weight:700;color:#f8fafc}
+.tm-m-close{width:30px;height:30px;border-radius:999px;border:1px solid rgba(148,163,184,.2);background:rgba(30,41,59,.7);color:#cbd5e1;font-size:18px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.tm-m-body{padding:14px 16px 18px;overflow-y:auto;text-align:left;font-size:13px;line-height:1.55;color:#cbd5e1}
+.tm-m-body ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:9px}
+.tm-m-body li b{color:#f8fafc}
+.tm-m-note{margin-top:12px;padding:9px 11px;border-radius:10px;background:rgba(77,136,248,.1);border:1px solid rgba(77,136,248,.22);font-size:12px;color:#93c5fd}
+@keyframes tmFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes tmSlideUp{from{transform:translateY(22px);opacity:.6}to{transform:translateY(0);opacity:1}}
+</style>
+</head>
+<body>
+<!-- tm-splash-start -->
+<div id="tm-splash" aria-hidden="true">
+  <div class="tm-glow"></div>
+  <div class="tm-scene">
+    <div class="tm-shadow"></div>
+    <div class="tm-env">
+      <div class="tm-env-back"></div>
+      <div class="tm-letter"><span></span><span></span><span></span></div>
+      <svg class="tm-env-front" viewBox="0 0 128 86" width="128" height="86">
+        <polygon points="0,12 64,57 128,12 128,86 0,86" fill="#4d88f8"/>
+        <polyline points="0,12 64,57 128,12" fill="none" stroke="#0d1015" stroke-width="5.5" stroke-linejoin="round"/>
+      </svg>
+      <div class="tm-flap-wrap">
+        <svg class="tm-flap-face" viewBox="0 0 128 50" width="128" height="50">
+          <polygon points="0,0 128,0 64,47" fill="#4d88f8"/>
+        </svg>
+        <svg class="tm-flap-face tm-flap-inner" viewBox="0 0 128 50" width="128" height="50">
+          <polygon points="0,0 128,0 64,47" fill="#2c59b8"/>
+        </svg>
+      </div>
+      <div class="tm-dot"></div>
+    </div>
+  </div>
+  <div class="tm-brand">
+    <h1>TempMail</h1>
+    <p>Instant Private Inbox &bull; <b>Auto-OTP &amp; Zero Spam</b></p>
+  </div>
+</div>
+<!-- tm-splash-end -->
+<header class="appbar">
+  <div class="appbar-inner">
+    <div class="brand">
+      <img src="./icon-192.png" alt="TempMail icon" />
+      <h1>TempMail</h1>
+    </div>
+    <div class="header-right">
+      <button class="primary install-btn" id="installBtn">Install App</button>
+      <div class="status-pill"><span class="dot" id="statusDot"></span><span id="statusText">Starting…</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <div class="addr-row">
+      <div class="addr-box" id="emailDisplay">—</div>
+      <button class="primary" id="copyEmailBtn">Copy</button>
+    </div>
+    <div class="controls">
+      <button id="refreshBtn">Refresh</button>
+      <button id="newInboxBtn">New Random</button>
+      <button id="toggleCustomBtn">Custom</button>
+      <button id="toggleAliasBtn">Alias</button>
+      <label class="toggle-lbl"><input type="checkbox" id="autoToggle" checked /> Auto (6s)</label>
+    </div>
+    <div class="custom-row" id="customRow">
+      <input type="text" id="customUser" placeholder="username (a-z, 0-9)" autocapitalize="none" autocomplete="off" />
+      <select id="domainSelect"></select>
+      <button class="primary" id="createCustomBtn">Use</button>
+    </div>
+    <div class="alias-box" id="aliasBox"></div>
+    <div class="notice" id="notice"></div>
+  </section>
+
+  <section class="otp-banner" id="otpBanner">
+    <div>
+      <div class="otp-label">Detected Code</div>
+      <div class="otp-code" id="otpCode"></div>
+    </div>
+    <button class="good" id="copyOtpBtn">Copy Code</button>
+  </section>
+
+  <section class="card" id="listCard">
+    <div class="section-head">
+      <span>Messages (<span id="msgCount">0</span>)</span>
+      <span id="lastChecked">—</span>
+    </div>
+    <div id="msgList"><div class="empty">Waiting for incoming verification emails…</div></div>
+  </section>
+
+  <section class="card viewer" id="viewerCard">
+    <div class="controls" style="margin-top:0; margin-bottom:10px;">
+      <button id="closeMsgBtn">&larr; Back</button>
+      <button id="toggleHtmlBtn" style="display:none;">Show HTML</button>
+      <button class="danger" id="deleteMsgBtn" style="margin-left:auto;">Delete</button>
+    </div>
+    <div class="viewer-meta" id="viewerMeta"></div>
+    <div class="viewer-body" id="viewerText"></div>
+    <iframe class="html-frame" id="viewerHtml" sandbox="" title="Email HTML preview"></iframe>
+  </section>
+
+  <footer>
+    TempMail v6 &middot; Receive-only inbox via <a href="https://grabmail.io" target="_blank" rel="noopener noreferrer">GrabMail</a>
+  </footer>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const API = "https://grabmail.io/api/v1";
+  const STORE_KEY = "tm_grabmail_v4";
+  const POLL_MS = 6000;
+
+  let domains = ["grabmail.io", "mixozia.com", "linqmail.com"];
+  let address = "";
+  let alias = "";
+  let activeMsg = null;
+  let showingHtml = false;
+  let pollTimer = null;
+  let toastTimer = null;
+  let inFlight = false;
+  let latestOtp = "";
+  let checkedMsgId = "";
+  let deferredInstall = null;
+
+  const $ = (id) => document.getElementById(id);
+
+  function haptic(ms = 20) {
+    if (navigator.vibrate) navigator.vibrate(ms);
+  }
+
+  function showToast(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+  }
+
+  if ("serviceWorker" in navigator) {
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloading = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (hadController && !reloading) {
+        reloading = true;
+        window.location.reload();
+      }
+    });
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(() => {});
+    });
+  }
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstall = e;
+    $("installBtn").style.display = "inline-block";
+  });
+  window.addEventListener("appinstalled", () => {
+    deferredInstall = null;
+    $("installBtn").style.display = "none";
+    showToast("TempMail installed");
+  });
+  $("installBtn").addEventListener("click", async () => {
+    if (!deferredInstall) return;
+    deferredInstall.prompt();
+    await deferredInstall.userChoice;
+    deferredInstall = null;
+    $("installBtn").style.display = "none";
+  });
+
+  function setStatus(kind, text) {
+    $("statusDot").className = "dot " + kind;
+    $("statusText").textContent = text;
+  }
+
+  function setNotice(msg) {
+    $("notice").textContent = msg || "";
+  }
+
+  function randHex(bytes) {
+    const arr = new Uint8Array(bytes);
+    crypto.getRandomValues(arr);
+    return Array.from(arr, (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function populateDomains() {
+    const sel = $("domainSelect");
+    const prev = sel.value;
+    sel.innerHTML = "";
+    domains.forEach((d) => {
+      const o = document.createElement("option");
+      o.value = d;
+      o.textContent = "@" + d;
+      sel.appendChild(o);
+    });
+    if (prev && domains.includes(prev)) sel.value = prev;
+  }
+
+  async function loadDomains() {
+    try {
+      const res = await fetch(`${API}/domains`);
+      if (!res.ok) return;
+      const data = await res.json();
+      if (Array.isArray(data.public) && data.public.length) {
+        domains = data.public;
+        populateDomains();
+      }
+    } catch (_) {}
+  }
+
+  function renderIdentity() {
+    $("emailDisplay").textContent = address || "—";
+    $("aliasBox").textContent = alias
+      ? `Primary inbox:\n${address}\n\nPrivacy alias (forwards here, cannot read inbox):\n${alias}`
+      : `Primary inbox:\n${address}\n\nRefresh once to load forwarding alias.`;
+  }
+
+  function setInbox(newAddr, toastLabel) {
+    address = newAddr.toLowerCase();
+    alias = "";
+    checkedMsgId = "";
+    hideOtp();
+    closeViewer();
+    setNotice("");
+    try { localStorage.setItem(STORE_KEY, address); } catch (_) {}
+    renderIdentity();
+    renderMessages([]);
+    if (toastLabel) {
+      haptic(20);
+      showToast(toastLabel);
+    }
+    refreshInbox().then(schedulePoll);
+  }
+
+  function newRandomInbox(toastLabel) {
+    const domain = domains[Math.floor(Math.random() * domains.length)] || "grabmail.io";
+    setInbox(`tm${randHex(4)}@${domain}`, toastLabel);
+  }
+
+  async function copyText(str, label) {
+    if (!str) return;
+    let ok = false;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(str);
+        ok = true;
+      }
+    } catch (_) {}
+    if (!ok) {
+      const ta = document.createElement("textarea");
+      ta.value = str;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { ok = document.execCommand("copy"); } catch (_) {}
+      document.body.removeChild(ta);
+    }
+    haptic(25);
+    showToast(ok ? label : "Select text to copy");
+  }
+
+  function extractOtp(subject, textBody, htmlBody) {
+    let body = textBody || "";
+    if (!body && htmlBody) {
+      const parsed = new DOMParser().parseFromString(String(htmlBody), "text/html");
+      body = parsed.body ? parsed.body.textContent : "";
+    }
+    const combined = `${subject || ""} ${body}`;
+    const ctx = combined.match(/(?:code|otp|pin|passcode|verification|verify|token)[^\d]{0,28}\b(\d{4,8})\b/i);
+    if (ctx) return ctx[1];
+    const loose = combined.match(/\b(\d{4,8})\b/);
+    return loose ? loose[1] : "";
+  }
+
+  function showOtp(code) {
+    if (!code) return;
+    if (latestOtp !== code) haptic(40);
+    latestOtp = code;
+    $("otpCode").textContent = code;
+    $("otpBanner").classList.add("show");
+  }
+
+  function hideOtp() {
+    latestOtp = "";
+    $("otpBanner").classList.remove("show");
+  }
+
+  function formatSender(from) {
+    if (!from) return "Unknown sender";
+    if (typeof from === "string") return from;
+    return `${from.name || ""} ${from.address ? `<${from.address}>` : ""}`.trim() || "Unknown sender";
+  }
+
+  function formatTime(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    return isNaN(d) ? "" : d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  }
+
+  function renderMessages(msgs) {
+    $("msgCount").textContent = String(msgs.length);
+    const list = $("msgList");
+    list.innerHTML = "";
+    if (!msgs.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "Waiting for incoming verification emails…";
+      list.appendChild(empty);
+      return;
+    }
+    msgs.forEach((m) => {
+      const btn = document.createElement("button");
+      btn.className = "msg-item";
+      const top = document.createElement("div");
+      top.className = "msg-top";
+      const from = document.createElement("span");
+      from.textContent = formatSender(m.from);
+      const dt = document.createElement("span");
+      dt.textContent = formatTime(m.date || m.createdAt);
+      top.append(from, dt);
+
+      const subj = document.createElement("div");
+      subj.className = "msg-subj";
+      subj.textContent = m.subject || "(No subject)";
+
+      btn.append(top, subj);
+      btn.addEventListener("click", () => openMessage(m.id));
+      list.appendChild(btn);
+    });
+  }
+
+  async function fetchJson(url, opts) {
+    const res = await fetch(url, opts);
+    if (res.status === 429) {
+      throw new Error("Rate limited (429). Waiting a moment…");
+    }
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      const detail = (data && (data.error || data.message || data.detail)) || `HTTP ${res.status}`;
+      throw new Error(detail);
+    }
+    return data;
+  }
+
+  async function openMessage(id) {
+    setStatus("busy", "Loading…");
+    try {
+      const msg = await fetchJson(
+        `${API}/message/${encodeURIComponent(id)}?mailbox=${encodeURIComponent(address)}`
+      );
+      activeMsg = msg;
+      showingHtml = false;
+      $("viewerMeta").textContent = `From: ${formatSender(msg.from)}\nSubject: ${msg.subject || "(No subject)"}\nReceived: ${formatTime(msg.date)}`;
+      $("viewerText").textContent = msg.text || "(No plain-text body — tap Show HTML)";
+      $("viewerText").style.display = "block";
+      $("viewerHtml").style.display = "none";
+
+      const hasHtml = !!(msg.html && String(msg.html).trim().length > 0);
+      $("toggleHtmlBtn").style.display = hasHtml ? "inline-block" : "none";
+      $("toggleHtmlBtn").textContent = "Show HTML";
+      $("viewerHtml").srcdoc = hasHtml ? String(msg.html) : "";
+
+      const otp = extractOtp(msg.subject, msg.text, msg.html);
+      if (otp) showOtp(otp);
+
+      $("listCard").style.display = "none";
+      $("viewerCard").classList.add("open");
+      setStatus("ok", "Live");
+    } catch (err) {
+      setStatus("err", "Error");
+      setNotice(err.message);
+    }
+  }
+
+  function closeViewer() {
+    activeMsg = null;
+    $("viewerCard").classList.remove("open");
+    $("listCard").style.display = "block";
+  }
+
+  async function refreshInbox() {
+    if (!address || inFlight) return;
+    inFlight = true;
+    setStatus("busy", "Checking…");
+    try {
+      const data = await fetchJson(`${API}/mailbox?address=${encodeURIComponent(address)}`);
+      if (data.alias && data.alias !== alias) {
+        alias = data.alias;
+        renderIdentity();
+      }
+      const msgs = Array.isArray(data.messages) ? data.messages : [];
+      renderMessages(msgs);
+      $("lastChecked").textContent = "Checked " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      setNotice("");
+
+      if (msgs.length && msgs[0].id !== checkedMsgId) {
+        checkedMsgId = msgs[0].id;
+        const subjectOtp = extractOtp(msgs[0].subject, "", "");
+        if (subjectOtp) {
+          showOtp(subjectOtp);
+        } else {
+          const full = await fetchJson(
+            `${API}/message/${encodeURIComponent(msgs[0].id)}?mailbox=${encodeURIComponent(address)}`
+          );
+          const bodyOtp = extractOtp(full.subject, full.text, full.html);
+          if (bodyOtp) showOtp(bodyOtp);
+        }
+      }
+      setStatus("ok", "Live");
+    } catch (err) {
+      setStatus("err", "Error");
+      setNotice(err.message);
+    } finally {
+      inFlight = false;
+    }
+  }
+
+  function schedulePoll() {
+    clearTimeout(pollTimer);
+    if (!$("autoToggle").checked || document.hidden || !address) return;
+    pollTimer = setTimeout(async () => {
+      await refreshInbox();
+      schedulePoll();
+    }, POLL_MS);
+  }
+
+  $("copyEmailBtn").addEventListener("click", () => copyText(address, "Email copied"));
+  $("copyOtpBtn").addEventListener("click", () => copyText(latestOtp, "OTP copied"));
+  $("refreshBtn").addEventListener("click", refreshInbox);
+  $("newInboxBtn").addEventListener("click", () => newRandomInbox("New inbox ready"));
+  $("toggleCustomBtn").addEventListener("click", () => $("customRow").classList.toggle("open"));
+  $("toggleAliasBtn").addEventListener("click", () => $("aliasBox").classList.toggle("open"));
+  $("closeMsgBtn").addEventListener("click", closeViewer);
+  $("autoToggle").addEventListener("change", () => {
+    if ($("autoToggle").checked) schedulePoll();
+    else { clearTimeout(pollTimer); setStatus("ok", "Paused"); }
+  });
+  $("createCustomBtn").addEventListener("click", () => {
+    const clean = $("customUser").value.trim().toLowerCase().replace(/[^a-z0-9._-]/g, "");
+    if (clean.length < 3) { setNotice("Enter at least 3 characters (a-z, 0-9)."); return; }
+    $("customRow").classList.remove("open");
+    $("customUser").value = "";
+    setInbox(`${clean}@${$("domainSelect").value}`, "Custom inbox ready");
+  });
+  $("toggleHtmlBtn").addEventListener("click", () => {
+    showingHtml = !showingHtml;
+    $("viewerHtml").style.display = showingHtml ? "block" : "none";
+    $("viewerText").style.display = showingHtml ? "none" : "block";
+    $("toggleHtmlBtn").textContent = showingHtml ? "Show Text" : "Show HTML";
+  });
+  $("deleteMsgBtn").addEventListener("click", async () => {
+    if (!activeMsg) return;
+    try {
+      await fetchJson(
+        `${API}/message/${encodeURIComponent(activeMsg.id)}?mailbox=${encodeURIComponent(address)}`,
+        { method: "DELETE" }
+      );
+      closeViewer();
+      showToast("Message deleted");
+      await refreshInbox();
+    } catch (err) { setNotice(err.message); }
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) clearTimeout(pollTimer);
+    else { refreshInbox().then(schedulePoll); }
+  });
+
+  populateDomains();
+  // public domains preloaded
+  let saved = "";
+  try { saved = localStorage.getItem(STORE_KEY) || ""; } catch (_) {}
+  if (saved && saved.includes("@")) {
+    setInbox(saved, "");
+  } else {
+    newRandomInbox("");
+  }
+})();
+</script>
+
+<script id="md-universal-swipe-back">
+(function () {
+  if (window.__mdSwipeBackReady) return;
+  window.__mdSwipeBackReady = true;
+
+  var inSubView = false;
+  var handlingPop = false;
+  var syncTimer = null;
+
+  var OVERLAY_KEYS = [
+    "modal", "drawer", "sidebar", "popup", "sheet",
+    "overlay", "viewer", "settings", "playlist", "queue",
+    "expanded", "fullscreen", "lightbox", "dialog", "menu"
+  ];
+  var SKIP_TAGS = { BUTTON: 1, A: 1, LI: 1, INPUT: 1, SPAN: 1, SVG: 1, PATH: 1 };
+
+  function isVisible(el) {
+    if (!el || !el.isConnected) return false;
+    var st = window.getComputedStyle(el);
+    if (st.display === "none" || st.visibility === "hidden" || parseFloat(st.opacity) === 0) return false;
+    var r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  }
+
+  function hasOverlayKey(el) {
+    var meta = ((el.id || "") + " " + (typeof el.className === "string" ? el.className : "")).toLowerCase();
+    for (var i = 0; i < OVERLAY_KEYS.length; i++) {
+      if (meta.indexOf(OVERLAY_KEYS[i]) !== -1) return true;
+    }
+    return false;
+  }
+
+  function findCloseBtnInside(container) {
+    var btns = container.querySelectorAll("button, a, [role='button']");
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      if (b.disabled || !isVisible(b)) continue;
+      var txt = (b.textContent || "").trim().toLowerCase();
+      var aria = (b.getAttribute("aria-label") || "").toLowerCase();
+      var cls = (typeof b.className === "string" ? b.className : "").toLowerCase();
+      if (
+        txt === "x" || txt === "×" || txt === "✕" || txt === "close" || txt === "back" ||
+        txt.indexOf("←") !== -1 || aria.indexOf("close") !== -1 || aria.indexOf("back") !== -1 ||
+        cls.indexOf("close") !== -1 || cls.indexOf("back") !== -1
+      ) {
+        return b;
+      }
+    }
+    return null;
+  }
+
+  function getActiveClosable() {
+    var viewer = document.getElementById("viewerCard");
+    if (viewer && viewer.classList.contains("open") && isVisible(viewer)) {
+      var closeMsg = document.getElementById("closeMsgBtn");
+      return function () { if (closeMsg) closeMsg.click(); else viewer.classList.remove("open"); };
+    }
+    var customRow = document.getElementById("customRow");
+    if (customRow && customRow.classList.contains("open") && isVisible(customRow)) {
+      return function () { customRow.classList.remove("open"); };
+    }
+    var aliasBox = document.getElementById("aliasBox");
+    if (aliasBox && aliasBox.classList.contains("open") && isVisible(aliasBox)) {
+      return function () { aliasBox.classList.remove("open"); };
+    }
+
+    var dialogs = document.querySelectorAll("dialog[open]");
+    for (var d = dialogs.length - 1; d >= 0; d--) {
+      if (isVisible(dialogs[d])) {
+        var dlg = dialogs[d];
+        return function () { dlg.close(); };
+      }
+    }
+
+    var btns = document.querySelectorAll("button, a, [role='button']");
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      if (b.disabled || !isVisible(b)) continue;
+      var txt = (b.textContent || "").trim().toLowerCase();
+      var aria = (b.getAttribute("aria-label") || "").toLowerCase();
+      if (
+        txt === "back" || txt.indexOf("←") !== -1 ||
+        txt.indexOf(" back") !== -1 || txt.indexOf("back ") !== -1 ||
+        aria === "back" || aria === "go back"
+      ) {
+        var backBtn = b;
+        return function () { backBtn.click(); };
+      }
+    }
+
+    var panels = document.querySelectorAll(".open, .show, .active, .visible, [aria-modal='true']");
+    for (var p = panels.length - 1; p >= 0; p--) {
+      var el = panels[p];
+      if (SKIP_TAGS[el.tagName] || !isVisible(el)) continue;
+      if (el.getAttribute("aria-modal") === "true" || hasOverlayKey(el)) {
+        var target = el;
+        return function () {
+          var cb = findCloseBtnInside(target);
+          if (cb) { cb.click(); return; }
+          target.classList.remove("open", "show", "active", "visible");
+        };
+      }
+    }
+    return null;
+  }
+
+  function syncState() {
+    if (handlingPop) return;
+    var closable = getActiveClosable();
+    if (closable && !inSubView) {
+      inSubView = true;
+      history.pushState({ mdBackGuard: true }, "");
+    } else if (!closable && inSubView) {
+      inSubView = false;
+      if (history.state && history.state.mdBackGuard) {
+        handlingPop = true;
+        history.back();
+        setTimeout(function () { handlingPop = false; }, 140);
+      }
+    }
+  }
+
+  function scheduleSync() {
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(syncState, 50);
+  }
+
+  document.addEventListener("click", function () {
+    scheduleSync();
+    setTimeout(syncState, 220);
+  }, true);
+
+  if (window.MutationObserver && document.body) {
+    new MutationObserver(scheduleSync).observe(document.body, {
+      attributes: true,
+      attributeFilter: ["class", "style", "open", "hidden", "aria-hidden"],
+      childList: true,
+      subtree: true
+    });
+  }
+
+  window.addEventListener("popstate", function () {
+    if (handlingPop) return;
+    var closeFn = getActiveClosable();
+    if (closeFn) {
+      inSubView = false;
+      handlingPop = true;
+      try { closeFn(); } catch (e) {}
+      setTimeout(function () {
+        handlingPop = false;
+        syncState();
+      }, 120);
+    } else {
+      inSubView = false;
+    }
+  });
+})();
+</script>
+
+<script id="md-update-curve-js">
+(()=>{if(window.__mdCurve)return;window.__mdCurve=1;
+const S=".toast,[id*='update' i],[class*='update' i],[data-update],[role='status'],[role='alert']";
+const seen=new WeakSet(),ro=window.ResizeObserver?new ResizeObserver(e=>e.forEach(x=>fit(x.target))):null;
+function ok(el){
+  if(!el||el.nodeType!==1||el.tagName==="BODY"||el.tagName==="HTML")return false;
+  const st=getComputedStyle(el);if(st.display==="none"||st.visibility==="hidden")return false;
+  const r=el.getBoundingClientRect();if(r.width<40||r.height<18||r.height>220)return false;
+  if(el.classList.contains("toast"))return true;
+  if(st.position!=="fixed"&&st.position!=="sticky")return false;
+  const m=((el.id||"")+" "+(typeof el.className==="string"?el.className:"")).toLowerCase();
+  const t=(el.textContent||"").toLowerCase();
+  return /update|toast/.test(m)||/update|new version|reload/.test(t);
+}
+function fit(el){
+  if(!ok(el))return;
+  const h=el.getBoundingClientRect().height,c=el.classList.contains("md-curve-card"),p=el.classList.contains("md-curve-pill");
+  if((!c&&!p&&h>56)||(p&&h>58)){el.classList.remove("md-curve-pill");el.classList.add("md-curve-card");}
+  else if((!c&&!p&&h<=56)||(c&&h<50)){el.classList.remove("md-curve-card");el.classList.add("md-curve-pill");}
+}
+let tm;const scan=()=>{document.querySelectorAll(S).forEach(el=>{if(!seen.has(el)){seen.add(el);ro&&ro.observe(el);}fit(el);});};
+const sched=()=>{clearTimeout(tm);tm=setTimeout(scan,40);};
+document.readyState==="loading"?document.addEventListener("DOMContentLoaded",scan):scan();
+addEventListener("resize",sched);
+window.MutationObserver&&document.body&&new MutationObserver(sched).observe(document.body,{attributes:true,attributeFilter:["class","style","hidden"],childList:true,subtree:true,characterData:true});
+})();
+</script>
+
+<script id="tm-splash-js">
+(()=>{const s=document.getElementById("tm-splash");if(!s)return;const _ju=window.TempMailOTA&&window.TempMailOTA.consumeJustUpdated&&window.TempMailOTA.consumeJustUpdated();if(_ju)window.__tmJustUpdated=true;if(_ju||sessionStorage.getItem("__tm_skip_splash")){sessionStorage.removeItem("__tm_skip_splash");s.remove();return;}if(sessionStorage.getItem("__tm_skip_splash")){sessionStorage.removeItem("__tm_skip_splash");s.remove();return;}
+const hide=()=>{if(s.dataset.done)return;s.dataset.done="1";s.classList.add("tm-out");setTimeout(()=>s.remove(),680);};
+setTimeout(hide,4050);
+setTimeout(()=>{if(document.getElementById("tm-splash"))hide();},4900);
+})();
+</script>
+
+<script id="tm-pro-js">
+(()=>{if(window.__tmProReady)return;window.__tmProReady=1;
+const VK="__tm_vault_v1",RE=/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
+const CUR=(document.querySelector('meta[name="tm-build"]')||{}).content||"";
+let swReg=null,restarting=false,dismissed=false,autoGenTried=false;
+
+const rawClear=Storage.prototype.clear;
+Storage.prototype.clear=function(){
+  const keep=this===localStorage?localStorage.getItem(VK):null;
+  rawClear.call(this);
+  if(keep&&this===localStorage)localStorage.setItem(VK,keep);
+};
+const loadV=()=>{try{return JSON.parse(localStorage.getItem(VK)||"")||{active:"",list:[]};}catch(_){return{active:"",list:[]};}};
+const saveV=(v)=>localStorage.setItem(VK,JSON.stringify(v));
+const snap=(st,skips)=>{const o={};for(let i=0;i<st.length;i++){const k=st.key(i);if(k&&!skips.includes(k))o[k]=st.getItem(k);}return o;};
+
+function enhanceHeader(){
+  let h=document.querySelector("header,.header,.topbar,.nav,.navbar");
+  if(!h){
+    const cands=[...document.querySelectorAll("body > div, body > section, main > div")];
+    h=cands.find(el=>el.id!=="tm-multi-bar"&&el.id!=="tm-splash"&&/tempmail/i.test(el.textContent||"")&&el.getBoundingClientRect().height<130)||null;
+  }
+  if(!h)return null;
+  h.classList.add("tm-hero-hdr");
+  if(h.children.length===1&&h.firstElementChild&&h.firstElementChild.children.length>=2){
+    h.firstElementChild.classList.add("tm-hdr-inner");
+  }
+  const liveNodes=[...h.querySelectorAll("span,div,button")].filter(el=>/^\s*live\s*$/i.test(el.textContent||""));
+  const outerLive=liveNodes.find(el=>!liveNodes.some(p=>p!==el&&p.contains(el)));
+  if(outerLive){
+    outerLive.classList.add("tm-live-pill");
+    [...outerLive.querySelectorAll("span,i,div")].forEach(c=>{
+      const txt=(c.textContent||"").trim();
+      if(!txt){c.classList.add("tm-live-dot");}
+      else{c.classList.add("tm-live-lbl");}
+    });
+  }
+  return h;
+}
+
+function detectEmail(){
+  const sels="input,textarea,#emailAddr,#mailAddr,[id*='email' i],[class*='email' i],[class*='addr' i]";
+  for(const el of document.querySelectorAll(sels)){
+    if(el.closest("#tm-multi-bar,#tm-footer,#tm-modal-bg,#tm-splash"))continue;
+    const raw=(typeof el.value==="string"&&el.value)?el.value:(el.textContent||"");
+    const m=raw.match(RE);
+    if(m&&!/example\.com|duck\.com$/i.test(m[0]))return m[0].toLowerCase();
+  }
+  for(let i=0;i<localStorage.length;i++){
+    const k=localStorage.key(i);if(!k||k===VK)continue;
+    const m=(localStorage.getItem(k)||"").match(RE);
+    if(m&&!/example\.com|duck\.com$/i.test(m[0]))return m[0].toLowerCase();
+  }
+  return "";
+}
+
+function syncCurrent(){
+  const em=detectEmail();
+  const newAfter=sessionStorage.getItem("__tm_new_tab");
+  if(!em){
+    if(newAfter&&!autoGenTried){
+      autoGenTried=true;
+      const rnd=[...document.querySelectorAll("button")].find(b=>/new\s*random/i.test(b.textContent||""));
+      if(rnd)rnd.click();
+    }
+    return;
+  }
+  const v=loadV();
+  const item={email:em,ls:snap(localStorage,[VK]),ss:snap(sessionStorage,["__tm_skip_splash","__tm_new_tab"]),ts:Date.now()};
+
+  if(newAfter){
+    if(em===newAfter&&!autoGenTried){
+      autoGenTried=true;
+      const rnd=[...document.querySelectorAll("button")].find(b=>/new\s*random/i.test(b.textContent||""));
+      if(rnd){rnd.click();return;}
+    }
+    sessionStorage.removeItem("__tm_new_tab");
+    const exIdx=v.list.findIndex(x=>x.email===em);
+    if(exIdx>=0){
+      v.list[exIdx]=item;
+    }else{
+      const afterIdx=v.list.findIndex(x=>x.email===newAfter);
+      const pos=afterIdx>=0?afterIdx+1:v.list.length;
+      v.list.splice(pos,0,item);
+    }
+    v.active=em;
+    saveV(v);renderBar(v,true);
+    return;
+  }
+
+  const activeIdx=v.active?v.list.findIndex(x=>x.email===v.active):-1;
+  if(activeIdx>=0){
+    if(v.active===em){
+      v.list[activeIdx]=item;
+    }else{
+      const dupIdx=v.list.findIndex(x=>x.email===em);
+      if(dupIdx>=0&&dupIdx!==activeIdx){
+        v.list[activeIdx]=item;
+        v.list.splice(dupIdx,1);
+      }else{
+        v.list[activeIdx]=item;
+      }
+      v.active=em;
+    }
+  }else{
+    const exIdx=v.list.findIndex(x=>x.email===em);
+    if(exIdx>=0)v.list[exIdx]=item;
+    else v.list.push(item);
+    v.active=em;
+  }
+  saveV(v);renderBar(v,false);
+}
+
+function switchSnap(item,v,newAfter){
+  const keep=JSON.stringify(v);
+  Object.keys(localStorage).forEach(k=>{if(k!==VK)localStorage.removeItem(k);});
+  Object.keys(sessionStorage).forEach(k=>sessionStorage.removeItem(k));
+  if(item){
+    Object.entries(item.ls||{}).forEach(([k,val])=>localStorage.setItem(k,val));
+    Object.entries(item.ss||{}).forEach(([k,val])=>sessionStorage.setItem(k,val));
+  }
+  localStorage.setItem(VK,keep);
+  sessionStorage.setItem("__tm_skip_splash","1");
+  if(newAfter)sessionStorage.setItem("__tm_new_tab",newAfter);
+  location.reload();
+}
+
+function renderBar(v,scrollActive){
+  const hdr=enhanceHeader();
+  let bar=document.getElementById("tm-multi-bar");
+  if(!bar){bar=document.createElement("div");bar.id="tm-multi-bar";}
+  if(hdr&&bar.previousElementSibling!==hdr)hdr.insertAdjacentElement("afterend",bar);
+  else if(!hdr&&!bar.parentElement)document.body.prepend(bar);
+
+  const sig=v.active+"|"+v.list.map(x=>x.email).join(",");
+  if(bar.dataset.sig===sig&&!scrollActive)return;
+  bar.dataset.sig=sig;
+
+  bar.innerHTML="";
+  let activeEl=null;
+  v.list.forEach(item=>{
+    const c=document.createElement("div");
+    const isAct=item.email===v.active;
+    c.className="tm-chip"+(isAct?" active":"");
+    if(isAct)activeEl=c;
+    const [u,d]=item.email.split("@");
+    const lbl=u.slice(0,12)+"@"+(d||"").split(".")[0];
+    c.innerHTML='<span class="tm-gdot"></span><span></span><button type="button" class="tm-del" title="Remove">×</button>';
+    c.querySelector("span:nth-child(2)").textContent=lbl;
+    c.onclick=(e)=>{
+      if(e.target.classList.contains("tm-del")||isAct)return;
+      syncCurrent();const nv=loadV();nv.active=item.email;
+      switchSnap(nv.list.find(x=>x.email===item.email),nv,null);
+    };
+    c.querySelector(".tm-del").onclick=(e)=>{
+      e.stopPropagation();
+      const nv=loadV();nv.list=nv.list.filter(x=>x.email!==item.email);
+      if(nv.active===item.email){
+        const nxt=nv.list[0]||null;nv.active=nxt?nxt.email:"";
+        switchSnap(nxt,nv,null);
+      }else{saveV(nv);renderBar(nv,false);}
+    };
+    bar.appendChild(c);
+  });
+
+  const add=document.createElement("button");
+  add.type="button";add.className="tm-add-btn";add.textContent="+ New Mail";
+  add.onclick=()=>{
+    syncCurrent();
+    const nv=loadV();
+    const prev=nv.active||"__end__";
+    nv.active="";
+    switchSnap(null,nv,prev);
+  };
+  bar.appendChild(add);
+  if(scrollActive&&activeEl&&activeEl.scrollIntoView){
+    requestAnimationFrame(()=>activeEl.scrollIntoView({behavior:"smooth",inline:"nearest",block:"nearest"}));
+  }
+}
+
+document.addEventListener("click",(e)=>{
+  const btn=e.target&&e.target.closest&&e.target.closest("button");
+  if(!btn||btn.closest("#tm-multi-bar,#tm-upd-bar,#tm-footer,#tm-modal-bg"))return;
+  if(/new\s*random|custom|alias|generate|change|create/i.test(btn.textContent||"")){
+    setTimeout(syncCurrent,180);
+    setTimeout(syncCurrent,550);
+    setTimeout(syncCurrent,1250);
+  }
+},true);
+
+function topGap(){
+  const mb=document.getElementById("tm-multi-bar");
+  const hd=document.querySelector(".tm-hero-hdr,header,.header,.topbar");
+  const b=Math.max(mb?mb.getBoundingClientRect().bottom:0,hd?hd.getBoundingClientRect().bottom:0,64);
+  return Math.max(72,Math.min(165,Math.round(b+8)));
+}
+function showToast(msg){
+  const old=document.getElementById("tm-upd-toast");if(old)old.remove();
+  const t=document.createElement("div");t.id="tm-upd-toast";t.textContent=msg||"App Updated ✓";t.style.top=topGap()+"px";
+  document.body.appendChild(t);setTimeout(()=>t.remove(),2500);
+}
+function fitUpd(bar){
+  if(!bar)return;
+  bar.style.top=topGap()+"px";
+  const tx=bar.querySelector(".tm-txt"),ac=bar.querySelector(".tm-acts");
+  if(!tx||!ac)return;
+  const stk=Math.abs(ac.getBoundingClientRect().top-tx.getBoundingClientRect().top)>10||bar.getBoundingClientRect().height>54;
+  bar.classList.toggle("tm-stack",stk);bar.classList.toggle("tm-row",!stk);
+}
+function restartNow(){
+  if(restarting)return;restarting=true;
+  syncCurrent();
+  sessionStorage.setItem("__tm_skip_splash","1");
+  const u=new URL(location.href);u.searchParams.set("_upd",Date.now());
+  location.replace(u.toString());
+}
+async function applyUpdate(btn){
+  if(restarting)return;
+  syncCurrent();
+  if(btn){btn.disabled=true;btn.textContent="Updating…";}
+  if(window.TempMailOTA&&window.TempMailOTA.applyOta){
+    restarting=true;
+    sessionStorage.setItem("__tm_skip_splash","1");
+    window.TempMailOTA.applyOta();
+    return;
+  }
+  if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("controllerchange",restartNow,{once:true});
+  try{
+    if("caches" in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}
+    const r=swReg||("serviceWorker" in navigator?await navigator.serviceWorker.getRegistration():null);
+    if(r){await r.update().catch(()=>{});if(r.waiting){r.waiting.postMessage({type:"SKIP_WAITING"});r.waiting.postMessage("SKIP_WAITING");}}
+  }catch(_){}
+  setTimeout(restartNow,900);
+}
+function showBanner(){
+  if(dismissed||document.getElementById("tm-upd-bar"))return;
+  const bar=document.createElement("div");
+  bar.id="tm-upd-bar";bar.className="tm-row";
+  bar.innerHTML='<span class="tm-txt">Naya Update Ready hai</span><div class="tm-acts"><button type="button" class="tm-go">Update Now</button><button type="button" class="tm-x" aria-label="Close">×</button></div>';
+  const go=bar.querySelector(".tm-go");
+  go.onclick=()=>applyUpdate(go);
+  bar.querySelector(".tm-x").onclick=()=>{dismissed=true;bar.remove();};
+  document.body.appendChild(bar);
+  requestAnimationFrame(()=>fitUpd(bar));
+}
+window.__tmOtaReady=showBanner;
+window.__tmOtaToast=(m)=>{restarting=false;const b=document.getElementById("tm-upd-bar");if(b){const g=b.querySelector(".tm-go");if(g){g.disabled=false;g.textContent="Update Now";}}showToast(m);};
+
+async function checkLive(){
+  if(window.TempMailOTA&&window.TempMailOTA.checkLive){
+    window.TempMailOTA.checkLive(CUR);
+    return;
+  }
+  if(swReg)swReg.update().catch(()=>{});
+  if(!CUR||!navigator.onLine||location.protocol==="file:")return;
+  try{
+    const res=await fetch("./index.html?_chk="+Date.now(),{cache:"no-store"});
+    if(!res.ok)return;
+    const html=await res.text();
+    const m=html.match(/<meta\s+name=["']tm-build["']\s+content=["']([^"']+)["']/i);
+    if(m&&m[1]&&m[1]!==CUR)showBanner();
+  }catch(_){}
+}
+const u0=new URL(location.href);
+if(u0.searchParams.has("_upd")){
+  u0.searchParams.delete("_upd");
+  history.replaceState(history.state,"",u0.pathname+u0.search+u0.hash);
+  window.__tmJustUpdated=true;
+}
+if("serviceWorker" in navigator&&location.protocol!=="file:"){
+  navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(r=>{
+    swReg=r;if(r.waiting)showBanner();
+    r.addEventListener("updatefound",()=>{const nw=r.installing;if(nw)nw.addEventListener("statechange",()=>{if(nw.state==="installed"&&navigator.serviceWorker.controller)showBanner();});});
+  }).catch(()=>{});
+}
+window.addEventListener("load",()=>{
+  renderBar(loadV(),true);
+  if(window.__tmJustUpdated){window.__tmJustUpdated=false;showToast("App Updated ✓");}
+  setTimeout(syncCurrent,450);
+  setTimeout(syncCurrent,1300);
+  setTimeout(syncCurrent,2400);
+  setTimeout(checkLive,1100);
+});
+setInterval(syncCurrent,2500);
+window.addEventListener("online",checkLive);
+window.addEventListener("resize",()=>fitUpd(document.getElementById("tm-upd-bar")));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkLive();});
+})();
+</script>
+
+<script id="tm-finish-js">
+(()=>{if(window.__tmFinish)return;window.__tmFinish=1;
+const CONTENT={
+  privacy:{
+    title:"Privacy Policy",
+    items:[
+      ["Local-First Vault:","Active email tabs and session data stay strictly on your device and are never uploaded to any M.D. server."],
+      ["Zero Tracking:","No login, no phone number, no ads, and no third-party analytics trackers."],
+      ["Receive-Only Inbox:","TempMail only receives incoming verification emails. Sending emails is disabled."],
+      ["Temporary Retention:","Disposable emails expire automatically on the upstream mail provider. Do not use for banking or sensitive accounts."]
+    ],
+    note:"Clearing app data or closing a tab permanently deletes local access to that inbox."
+  },
+  rules:{
+    title:"Usage Rules & Terms",
+    items:[
+      ["Intended Use:","Designed for quick OTPs, app testing, and keeping your primary inbox spam-free."],
+      ["No Critical Accounts:","Never bind banking, government IDs, crypto accounts, or permanent recovery emails here."],
+      ["Fair & Legal Use:","Phishing, fraud, abuse, or automated spam is strictly prohibited."],
+      ["No Recovery Guarantee:","Expired addresses and deleted messages cannot be restored."]
+    ],
+    note:"By using TempMail, you agree to use disposable inboxes responsibly."
+  },
+  about:{
+    title:"About TempMail",
+    items:[
+      ["Developer:","Built & maintained by M.D. (MDhanraj-7)."],
+      ["Multi-Mail Switcher:","Keep multiple active inboxes side by side and switch with one tap."],
+      ["In-App OTA Updates:","HTTPS verified updates install in-app with automatic restart."],
+      ["Mail Engine:","Receive-only temporary inbox powered via GrabMail."]
+    ],
+    note:"Use '+ New Mail' to open a new tab beside your current inbox, or 'New Random' to replace the active one."
+  }
+};
+function hideLegacyFooter(){
+  document.querySelectorAll("footer,p,div,span").forEach(el=>{
+    if(el.closest("#tm-footer,#tm-modal-bg")||el.children.length>2)return;
+    const t=(el.textContent||"").trim();
+    if(/receive-only inbox via grabmail/i.test(t)&&t.length<95)el.style.display="none";
+  });
+}
+function mountFooter(){
+  hideLegacyFooter();
+  if(document.getElementById("tm-footer"))return;
+  const ft=document.createElement("footer");
+  ft.id="tm-footer";
+  ft.innerHTML=
+    '<div class="tm-ft-brand"><span class="tm-ft-dot"></span><span>TempMail by M.D.</span></div>'+
+    '<div class="tm-ft-sub">Receive-only disposable inbox &bull; Local Multi-Mail Vault &bull; Zero Tracking</div>'+
+    '<div class="tm-ft-links">'+
+      '<button type="button" class="tm-ft-btn" data-m="privacy">Privacy Policy</button>'+
+      '<button type="button" class="tm-ft-btn" data-m="rules">Usage Rules</button>'+
+      '<button type="button" class="tm-ft-btn" data-m="about">About App</button>'+
+    '</div>'+
+    '<div class="tm-ft-copy">&copy; '+new Date().getFullYear()+' M.D. &middot; Powered via GrabMail</div>';
+  const bg=document.createElement("div");
+  bg.id="tm-modal-bg";
+  bg.innerHTML=
+    '<div id="tm-modal-card" role="dialog" aria-modal="true">'+
+      '<div class="tm-m-hdr"><h3 id="tm-m-title"></h3><button type="button" class="tm-m-close" aria-label="Close">&times;</button></div>'+
+      '<div class="tm-m-body" id="tm-m-body"></div>'+
+    '</div>';
+  const close=()=>bg.classList.remove("open");
+  bg.onclick=(e)=>{if(e.target===bg)close();};
+  bg.querySelector(".tm-m-close").onclick=close;
+  document.addEventListener("keydown",(e)=>{if(e.key==="Escape")close();});
+  ft.querySelectorAll(".tm-ft-btn").forEach(btn=>{
+    btn.onclick=()=>{
+      const d=CONTENT[btn.dataset.m];if(!d)return;
+      bg.querySelector("#tm-m-title").textContent=d.title;
+      bg.querySelector("#tm-m-body").innerHTML="<ul>"+d.items.map(([k,v])=>"<li><b>"+k+"</b> "+v+"</li>").join("")+"</ul><div class='tm-m-note'>"+d.note+"</div>";
+      bg.classList.add("open");
+    };
+  });
+  document.body.append(ft,bg);
+  setTimeout(hideLegacyFooter,600);
+}
+document.readyState==="loading"?document.addEventListener("DOMContentLoaded",mountFooter):mountFooter();
+})();
+</script>
+</body>
+</html>
