@@ -35,6 +35,7 @@ public class MainActivity extends Activity {
             if (pi.versionName != null) appVersion = pi.versionName;
         } catch (Exception ignored) {}
 
+        WebView.setWebContentsDebuggingEnabled(false);
         webView = new WebView(this);
         webView.setBackgroundColor(Color.parseColor("#0B1120"));
         setContentView(webView);

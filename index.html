@@ -315,7 +315,7 @@
 @keyframes tmTextUp{to{opacity:1;transform:translateY(0)}}
 </style>
 
-<meta name="tm-build" content="1798290560">
+<meta name="tm-build" content="1798291454">
 
 <style id="tm-pro-css">
 .tm-hero-hdr{position:sticky!important;top:0!important;z-index:9992!important;width:100%!important;max-width:none!important;margin:0!important;padding:calc(clamp(10px,2.8vw,15px) + env(safe-area-inset-top)) clamp(14px,4.5vw,22px) clamp(10px,2.8vw,15px)!important;min-height:clamp(56px,14vw,66px)!important;box-sizing:border-box!important;background:linear-gradient(180deg,rgba(20,29,46,.98),rgba(13,18,29,.95))!important;backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important;border-bottom:1px solid rgba(77,136,248,.22)!important;box-shadow:0 6px 22px rgba(0,0,0,.32)!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:clamp(8px,3vw,16px)!important}
@@ -351,6 +351,31 @@ button:active,a[role="button"]:active,.btn:active{transform:scale(.95)!important
 #tm-upd-bar .tm-go:disabled{opacity:.7!important}
 #tm-upd-bar .tm-x{width:26px!important;height:26px!important;border:0!important;background:transparent!important;color:#94a3b8!important;font-size:16px!important;border-radius:999px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;cursor:pointer!important;padding:0!important}
 #tm-upd-toast{border-radius:999px!important;padding:7px 15px!important;font-size:12.5px!important;font-weight:600!important;white-space:nowrap!important;border-color:rgba(22,185,85,.55)!important;color:#86efac!important}
+</style>
+
+<style id="tm-finish-css">
+html,body{min-height:100dvh!important}
+body{display:flex!important;flex-direction:column!important}
+#tm-footer{margin:auto auto 0!important;padding:18px 14px calc(18px + env(safe-area-inset-bottom))!important;max-width:520px;width:calc(100% - 28px);box-sizing:border-box;text-align:center;border-top:1px solid rgba(148,163,184,.14);color:#94a3b8;font-family:inherit;flex-shrink:0}
+.tm-ft-brand{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:#e2e8f0;letter-spacing:.2px}
+.tm-ft-dot{width:7px;height:7px;border-radius:50%;background:#16b955;box-shadow:0 0 8px rgba(22,185,85,.8)}
+.tm-ft-sub{margin:5px 0 12px;font-size:11.5px;color:#64748b;line-height:1.4}
+.tm-ft-links{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tm-ft-btn{border:1px solid rgba(77,136,248,.28);background:rgba(22,30,46,.88);color:#cbd5e1;font-size:11.5px;font-weight:600;padding:5px 12px;border-radius:999px;cursor:pointer}
+.tm-ft-btn:active{transform:scale(.94);border-color:#4d88f8;color:#fff}
+.tm-ft-copy{font-size:11px;color:#475569;letter-spacing:.2px}
+#tm-modal-bg{position:fixed;inset:0;z-index:999998;background:rgba(5,9,16,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:flex-end;justify-content:center;padding:14px;box-sizing:border-box}
+#tm-modal-bg.open{display:flex;animation:tmFadeIn .18s ease}
+#tm-modal-card{width:100%;max-width:440px;max-height:78vh;display:flex;flex-direction:column;background:linear-gradient(180deg,#131c2e,#0d1320);border:1px solid rgba(77,136,248,.34);border-radius:20px;box-shadow:0 18px 48px rgba(0,0,0,.65);overflow:hidden;animation:tmSlideUp .22s cubic-bezier(.22,1,.36,1)}
+.tm-m-hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid rgba(148,163,184,.14)}
+.tm-m-hdr h3{margin:0;font-size:15.5px;font-weight:700;color:#f8fafc}
+.tm-m-close{width:30px;height:30px;border-radius:999px;border:1px solid rgba(148,163,184,.2);background:rgba(30,41,59,.7);color:#cbd5e1;font-size:18px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.tm-m-body{padding:14px 16px 18px;overflow-y:auto;text-align:left;font-size:13px;line-height:1.55;color:#cbd5e1}
+.tm-m-body ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:9px}
+.tm-m-body li b{color:#f8fafc}
+.tm-m-note{margin-top:12px;padding:9px 11px;border-radius:10px;background:rgba(77,136,248,.1);border:1px solid rgba(77,136,248,.22);font-size:12px;color:#93c5fd}
+@keyframes tmFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes tmSlideUp{from{transform:translateY(22px);opacity:.6}to{transform:translateY(0);opacity:1}}
 </style>
 </head>
 <body>
@@ -1308,6 +1333,87 @@ setInterval(syncCurrent,2500);
 window.addEventListener("online",checkLive);
 window.addEventListener("resize",()=>fitUpd(document.getElementById("tm-upd-bar")));
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkLive();});
+})();
+</script>
+
+<script id="tm-finish-js">
+(()=>{if(window.__tmFinish)return;window.__tmFinish=1;
+const CONTENT={
+  privacy:{
+    title:"Privacy Policy",
+    items:[
+      ["Local-First Vault:","Active email tabs and session data stay strictly on your device and are never uploaded to any M.D. server."],
+      ["Zero Tracking:","No login, no phone number, no ads, and no third-party analytics trackers."],
+      ["Receive-Only Inbox:","TempMail only receives incoming verification emails. Sending emails is disabled."],
+      ["Temporary Retention:","Disposable emails expire automatically on the upstream mail provider. Do not use for banking or sensitive accounts."]
+    ],
+    note:"Clearing app data or closing a tab permanently deletes local access to that inbox."
+  },
+  rules:{
+    title:"Usage Rules & Terms",
+    items:[
+      ["Intended Use:","Designed for quick OTPs, app testing, and keeping your primary inbox spam-free."],
+      ["No Critical Accounts:","Never bind banking, government IDs, crypto accounts, or permanent recovery emails here."],
+      ["Fair & Legal Use:","Phishing, fraud, abuse, or automated spam is strictly prohibited."],
+      ["No Recovery Guarantee:","Expired addresses and deleted messages cannot be restored."]
+    ],
+    note:"By using TempMail, you agree to use disposable inboxes responsibly."
+  },
+  about:{
+    title:"About TempMail",
+    items:[
+      ["Developer:","Built & maintained by M.D. (MDhanraj-7)."],
+      ["Multi-Mail Switcher:","Keep multiple active inboxes side by side and switch with one tap."],
+      ["In-App OTA Updates:","HTTPS verified updates install in-app with automatic restart."],
+      ["Mail Engine:","Receive-only temporary inbox powered via GrabMail."]
+    ],
+    note:"Use '+ New Mail' to open a new tab beside your current inbox, or 'New Random' to replace the active one."
+  }
+};
+function hideLegacyFooter(){
+  document.querySelectorAll("footer,p,div,span").forEach(el=>{
+    if(el.closest("#tm-footer,#tm-modal-bg")||el.children.length>2)return;
+    const t=(el.textContent||"").trim();
+    if(/receive-only inbox via grabmail/i.test(t)&&t.length<95)el.style.display="none";
+  });
+}
+function mountFooter(){
+  hideLegacyFooter();
+  if(document.getElementById("tm-footer"))return;
+  const ft=document.createElement("footer");
+  ft.id="tm-footer";
+  ft.innerHTML=
+    '<div class="tm-ft-brand"><span class="tm-ft-dot"></span><span>TempMail by M.D.</span></div>'+
+    '<div class="tm-ft-sub">Receive-only disposable inbox &bull; Local Multi-Mail Vault &bull; Zero Tracking</div>'+
+    '<div class="tm-ft-links">'+
+      '<button type="button" class="tm-ft-btn" data-m="privacy">Privacy Policy</button>'+
+      '<button type="button" class="tm-ft-btn" data-m="rules">Usage Rules</button>'+
+      '<button type="button" class="tm-ft-btn" data-m="about">About App</button>'+
+    '</div>'+
+    '<div class="tm-ft-copy">&copy; '+new Date().getFullYear()+' M.D. &middot; Powered via GrabMail</div>';
+  const bg=document.createElement("div");
+  bg.id="tm-modal-bg";
+  bg.innerHTML=
+    '<div id="tm-modal-card" role="dialog" aria-modal="true">'+
+      '<div class="tm-m-hdr"><h3 id="tm-m-title"></h3><button type="button" class="tm-m-close" aria-label="Close">&times;</button></div>'+
+      '<div class="tm-m-body" id="tm-m-body"></div>'+
+    '</div>';
+  const close=()=>bg.classList.remove("open");
+  bg.onclick=(e)=>{if(e.target===bg)close();};
+  bg.querySelector(".tm-m-close").onclick=close;
+  document.addEventListener("keydown",(e)=>{if(e.key==="Escape")close();});
+  ft.querySelectorAll(".tm-ft-btn").forEach(btn=>{
+    btn.onclick=()=>{
+      const d=CONTENT[btn.dataset.m];if(!d)return;
+      bg.querySelector("#tm-m-title").textContent=d.title;
+      bg.querySelector("#tm-m-body").innerHTML="<ul>"+d.items.map(([k,v])=>"<li><b>"+k+"</b> "+v+"</li>").join("")+"</ul><div class='tm-m-note'>"+d.note+"</div>";
+      bg.classList.add("open");
+    };
+  });
+  document.body.append(ft,bg);
+  setTimeout(hideLegacyFooter,600);
+}
+document.readyState==="loading"?document.addEventListener("DOMContentLoaded",mountFooter):mountFooter();
 })();
 </script>
 </body>

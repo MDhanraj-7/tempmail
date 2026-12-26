@@ -190,7 +190,7 @@ public final class OtaEngine {
                 @Override public void run() {
                     try {
                         String live = fetchLiveHtml();
-                        if (live == null || live.length() < 1500 || !live.toLowerCase().contains("</html>")) {
+                        if (live == null || live.length() < 1500 || !live.toLowerCase().contains("</html>") || extractBuild(live) <= 0L) {
                             toast(activity, webView, "Update failed, retry");
                             return;
                         }
